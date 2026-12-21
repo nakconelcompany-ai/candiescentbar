@@ -56,7 +56,6 @@ waitlistForm.addEventListener('submit', async (event) => {
       body: JSON.stringify({
         name: formData.get('name'),
         email: formData.get('email'),
-        phone: formData.get('phone'),
         consent: formData.get('consent') === 'on',
         website: formData.get('website'),
       }),

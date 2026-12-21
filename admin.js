@@ -63,7 +63,7 @@ function renderWaitlist(signups) {
   if (!signups.length) {
     const row = document.createElement('tr');
     const cell = document.createElement('td');
-    cell.colSpan = 7;
+    cell.colSpan = 6;
     cell.textContent = 'No signups yet.';
     row.appendChild(cell);
     waitlistRows.appendChild(row);
@@ -74,7 +74,6 @@ function renderWaitlist(signups) {
     addCell(row, String(signup.position));
     addCell(row, signup.name);
     addCell(row, signup.email);
-    addCell(row, signup.phone);
     addCell(row, new Date(signup.createdAt).toLocaleString());
     addCell(row, qualifies ? 'Early-bird offer' : 'Standard list', qualifies ? 'offer-status' : '');
     const actionCell = document.createElement('td');
@@ -266,7 +265,7 @@ document.getElementById('refreshWaitlistButton').addEventListener('click', (even
 });
 
 document.getElementById('exportWaitlistButton').addEventListener('click', () => {
-  const columns = ['Position', 'Name', 'Email', 'Phone', 'Registered', 'Offer'];
+  const columns = ['Position', 'Name', 'Email', 'Registered', 'Offer'];
   const escapeCsv = (value) => {
     const text = String(value);
     const safeText = /^[=+\-@]/.test(text) ? `'${text}` : text;
@@ -278,7 +277,6 @@ document.getElementById('exportWaitlistButton').addEventListener('click', () => 
       signup.position,
       signup.name,
       signup.email,
-      signup.phone,
       new Date(signup.createdAt).toISOString(),
       signup.position <= earlySignupCount ? 'Early-bird offer' : 'Standard list',
     ].map(escapeCsv).join(',')),

@@ -41,20 +41,16 @@ export async function signupRoute({ method, body }) {
 
   const name = typeof body.name === 'string' ? body.name.trim() : '';
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
-  const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
   if (!name || name.length > 100) throw new ApiError(400, 'Enter a name of 1 to 100 characters.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
     throw new ApiError(400, 'Enter a valid email address.');
-  }
-  if (!/^(?=.*\d)[+().\-\s\d]{7,32}$/.test(phone)) {
-    throw new ApiError(400, 'Enter a valid phone number.');
   }
   if (body.consent !== true) throw new ApiError(400, 'Please agree to receive launch updates.');
 
   const sql = getSql();
   await sql`
-    INSERT INTO waitlist_signups (name, email, phone)
-    VALUES (${name}, ${email}, ${phone})
+    INSERT INTO waitlist_signups (name, email)
+    VALUES (${name}, ${email})
     ON CONFLICT (email) DO NOTHING
   `;
   return jsonResponse(201, { message: 'Thanks for joining the launch waitlist. We’ll be in touch soon.' });
@@ -130,7 +126,6 @@ export async function adminSignupsRoute({ method, body, headers }) {
       id,
       name,
       email,
-      phone,
       created_at,
       row_number() OVER (ORDER BY id ASC) AS position
     FROM waitlist_signups
@@ -146,7 +141,6 @@ export async function adminSignupsRoute({ method, body, headers }) {
       id: String(row.id),
       name: row.name,
       email: row.email,
-      phone: row.phone,
       createdAt: row.created_at,
       position: Number(row.position),
     })),
