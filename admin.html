@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Candie Scent Bar</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;500;600;700&family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <section class="login-panel" id="loginPanel">
+    <h1>Candie Admin</h1>
+    <p>Sign in to manage the perfume waitlist and customer reviews.</p>
+    <form id="loginForm">
+      <label for="passwordInput">Admin password</label>
+      <input type="password" id="passwordInput" name="password" autocomplete="current-password" required>
+      <button class="button button-primary" id="unlockBtn" type="submit">Sign In</button>
+      <p class="form-message" id="loginMessage" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <div id="adminApp" hidden>
+    <header class="admin-header">
+      <div>
+        <h1>Candie Scent Bar Admin</h1>
+        <span>Waitlist & Reviews</span>
+      </div>
+      <button class="button button-secondary" id="signOutButton" type="button">Sign Out</button>
+    </header>
+
+    <main>
+      <section class="panel">
+        <div class="section-title">
+          <div>
+            <h2>Perfume Launch Waitlist</h2>
+            <p>Manage the early-bird offer and review registrations in signup order.</p>
+          </div>
+          <div class="actions">
+            <button class="button button-secondary" id="refreshWaitlistButton" type="button">Refresh</button>
+            <button class="button button-primary" id="exportWaitlistButton" type="button">Export CSV</button>
+          </div>
+        </div>
+
+        <form id="waitlistSettingsForm" class="settings-form">
+          <div class="form-field">
+            <label for="waitlistDiscount">Discount details</label>
+            <input id="waitlistDiscount" name="discount" type="text" maxlength="100" placeholder="For example, 15% off" required>
+          </div>
+          <div class="form-field">
+            <label for="earlySignupCount">Number of early-bird spots</label>
+            <input id="earlySignupCount" name="earlySignupCount" type="number" min="0" max="5000" step="1" required>
+          </div>
+          <button class="button button-primary" type="submit">Save Offer</button>
+          <p class="form-message" id="waitlistMessage" role="status" aria-live="polite"></p>
+        </form>
+
+        <p class="summary" id="waitlistSummary">Waitlist is loading…</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Registered</th>
+                <th>Offer</th>
+              </tr>
+            </thead>
+            <tbody id="waitlistRows"></tbody>
+          </table>
+        </div>
+        <p class="table-note" id="waitlistTableNote"></p>
+      </section>
+
+      <section class="panel">
+        <div class="section-title">
+          <div>
+            <h2>Pending Reviews</h2>
+            <p>Approve reviews before they appear publicly.</p>
+          </div>
+          <span class="count" id="pendingCount">0 waiting</span>
+        </div>
+        <div id="pendingList"></div>
+        <p class="empty-state" id="emptyState">No pending reviews right now.</p>
+      </section>
+
+      <section class="panel">
+        <div class="section-title">
+          <div>
+            <h2>Published Reviews</h2>
+            <p>These reviews are visible on the public site.</p>
+          </div>
+          <span class="count" id="publishedCount">0 live</span>
+        </div>
+        <div id="publishedList"></div>
+        <p class="empty-state" id="publishedEmptyState">No published reviews yet.</p>
+      </section>
+    </main>
+  </div>
+  <script src="admin.js"></script>
+</body>
+</html>

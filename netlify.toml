@@ -1,6 +1,43 @@
 [build]
   publish = "."
 
+[build.environment]
+  NODE_VERSION = "20"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/api/waitlist"
+  to = "/.netlify/functions/waitlist"
+  status = 200
+
+[[redirects]]
+  from = "/api/waitlist-settings"
+  to = "/.netlify/functions/waitlist-settings"
+  status = 200
+
+[[redirects]]
+  from = "/api/admin-login"
+  to = "/.netlify/functions/admin-login"
+  status = 200
+
+[[redirects]]
+  from = "/api/admin-settings"
+  to = "/.netlify/functions/admin-settings"
+  status = 200
+
+[[redirects]]
+  from = "/api/admin-signups"
+  to = "/.netlify/functions/admin-signups"
+  status = 200
+
+[[redirects]]
+  from = "/api/admin-reviews"
+  to = "/.netlify/functions/admin-reviews"
+  status = 200
+
 [[headers]]
   for = "/assets/*"
   [headers.values]

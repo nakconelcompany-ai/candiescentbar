@@ -1,0 +1,67 @@
+:root{
+  --ivory:#F8F5F0;
+  --beige:#EFE6DA;
+  --charcoal:#1F1F1F;
+  --slate:#5F5F5F;
+  --gold:#C8A46A;
+  --gold-dark:#A9854A;
+  --font-display:'League Spartan',sans-serif;
+  --font-body:'Quicksand',sans-serif;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--ivory);color:var(--charcoal);font-family:var(--font-body);line-height:1.55;}
+h1,h2{font-family:var(--font-display);margin:0 0 .4rem;}
+h1{font-size:2rem;}
+h2{font-size:1.6rem;}
+p{color:var(--slate);margin:.35rem 0 1.4rem;}
+.admin-header{display:flex;align-items:center;justify-content:space-between;padding:1.3rem 6vw;background:var(--charcoal);color:#fff;}
+.admin-header h1{color:#fff;font-size:1.5rem;}
+.admin-header span{color:var(--gold);font-size:.88rem;}
+main{width:min(1200px,92vw);margin:2.5rem auto 5rem;}
+.panel,.login-panel{background:#fff;border:1px solid rgba(200,164,106,.25);border-radius:16px;padding:2rem;margin-bottom:1.5rem;box-shadow:0 14px 36px rgba(31,31,31,.06);}
+.login-panel{max-width:420px;margin:14vh auto 0;}
+form{display:grid;gap:.8rem;}
+label{font-size:.82rem;font-weight:600;letter-spacing:.04em;}
+input{width:100%;padding:.85rem 1rem;border:1px solid rgba(31,31,31,.18);border-radius:8px;font:inherit;color:var(--charcoal);}
+input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,164,106,.18);}
+.button{border:0;border-radius:6px;padding:.7rem 1rem;font:600 .85rem var(--font-body);cursor:pointer;transition:background .2s ease,transform .2s ease;}
+.button:disabled{opacity:.55;cursor:wait;}
+.button:hover:not(:disabled){transform:translateY(-1px);}
+.button-primary{background:var(--gold);color:#fff;}
+.button-primary:hover:not(:disabled){background:var(--gold-dark);}
+.button-secondary{background:var(--beige);color:var(--charcoal);}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.3rem;}
+.section-title p{margin-bottom:0;}
+.actions{display:flex;gap:.6rem;flex-wrap:wrap;}
+.settings-form{grid-template-columns:minmax(180px,1fr) minmax(180px,.7fr) auto;align-items:end;}
+.form-field{display:grid;gap:.45rem;}
+.form-message{grid-column:1/-1;min-height:1.25rem;margin:.2rem 0 0;color:var(--gold-dark);font-size:.88rem;}
+.form-message.error{color:#b3413a;}
+.summary,.count{font-size:.88rem;font-weight:600;color:var(--gold-dark);}
+.table-wrap{overflow:auto;border:1px solid rgba(31,31,31,.1);border-radius:8px;}
+table{width:100%;border-collapse:collapse;min-width:760px;text-align:left;}
+th,td{padding:.8rem .9rem;border-bottom:1px solid rgba(31,31,31,.08);font-size:.84rem;vertical-align:top;}
+th{background:var(--ivory);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;}
+tbody tr:last-child td{border-bottom:0;}
+.offer-status{color:var(--gold-dark);font-weight:700;}
+.table-note{font-size:.78rem;margin:1rem 0 0;}
+.pending-card,.published-card{background:#fff;border:1px solid rgba(200,164,106,.25);border-radius:12px;padding:1.3rem 1.5rem;margin-bottom:1rem;box-shadow:0 8px 24px rgba(31,31,31,.05);}
+.pending-stars{color:var(--gold);letter-spacing:.12em;margin-bottom:.6rem;font-size:1.05rem;}
+.pending-text{font-size:.96rem;line-height:1.6;color:var(--charcoal);margin-bottom:.8rem;white-space:pre-wrap;overflow-wrap:anywhere;}
+.pending-meta{font-size:.82rem;color:var(--slate);margin-bottom:1rem;}
+.pending-meta strong{color:var(--gold-dark);}
+.pending-actions{display:flex;gap:.7rem;}
+.pending-actions button{flex:1;}
+.approve-btn{background:var(--gold);color:#fff;}
+.approve-btn:hover:not(:disabled){background:var(--gold-dark);}
+.reject-btn,.delete-only-btn{background:none;border:1px solid #b3413a;color:#b3413a;}
+.reject-btn:hover:not(:disabled),.delete-only-btn:hover:not(:disabled){background:#b3413a;color:#fff;}
+.empty-state{text-align:center;color:var(--slate);padding:2rem 1rem;margin:0;}
+.empty-state[hidden]{display:none;}
+@media(max-width:760px){
+  main{margin-top:1.4rem;}
+  .panel,.login-panel{padding:1.4rem 1.1rem;}
+  .section-title{align-items:flex-start;flex-direction:column;}
+  .settings-form{grid-template-columns:1fr;}
+  .form-message{grid-column:auto;}
+}

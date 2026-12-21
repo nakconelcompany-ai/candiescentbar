@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfume Launch Waitlist — Candie Scent Bar</title>
+  <meta name="description" content="Join the Candie Scent Bar perfume launch waitlist for first access and an exclusive early-bird offer.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;500;600;700&family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="waitlist-page.css">
+</head>
+<body>
+  <header class="site-header scrolled" id="siteHeader">
+    <div class="header-inner">
+      <a href="index.html#home" class="brand">
+        <img src="assets/images/logo.webp" alt="Candie Scent Bar" class="brand-logo">
+      </a>
+      <nav class="main-nav" id="mainNav">
+        <a href="index.html#home" class="nav-link">Home</a>
+        <a href="index.html#gallery" class="nav-link">Past Events</a>
+        <a href="index.html#reviews" class="nav-link">Reviews</a>
+        <a href="index.html#book" class="nav-link nav-cta">Book</a>
+      </nav>
+      <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="nav-backdrop" id="navBackdrop"></div>
+
+  <main>
+    <section class="waitlist waitlist-page" id="joinWaitlist">
+      <div class="waitlist-content">
+        <div class="section-head">
+          <span class="eyebrow">A New Signature Is Coming</span>
+          <h1>Be First to Discover Our Perfume</h1>
+          <p id="waitlistOffer">Join the launch list for first access and an exclusive early-bird offer.</p>
+        </div>
+
+        <form class="waitlist-card" id="waitlistForm" novalidate>
+          <div class="form-row">
+            <div class="field">
+              <label for="waitlistName">Name</label>
+              <input type="text" id="waitlistName" name="name" required autocomplete="name" maxlength="100">
+            </div>
+            <div class="field">
+              <label for="waitlistEmail">Email Address</label>
+              <input type="email" id="waitlistEmail" name="email" required autocomplete="email" maxlength="254">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field field-full">
+              <label for="waitlistPhone">Phone Number</label>
+              <input type="tel" id="waitlistPhone" name="phone" required autocomplete="tel" minlength="7" maxlength="32">
+            </div>
+          </div>
+          <label class="waitlist-consent">
+            <input type="checkbox" name="consent" required>
+            <span>I agree to receive updates about the perfume launch and its early-bird offer.</span>
+          </label>
+          <div class="waitlist-trap" aria-hidden="true">
+            <label for="waitlistWebsite">Leave this field empty</label>
+            <input type="text" id="waitlistWebsite" name="website" tabindex="-1" autocomplete="off">
+          </div>
+          <button type="submit" class="btn btn-gold btn-submit">Join the Waitlist</button>
+          <p class="form-success" id="waitlistMessage" role="status" aria-live="polite"></p>
+          <p class="waitlist-privacy">Your details will only be used for launch updates and the early-bird offer.</p>
+        </form>
+        <a href="index.html" class="waitlist-home-link">Back to Candie Scent Bar</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <img src="assets/images/logo.webp" alt="Candie Scent Bar" class="footer-logo">
+    <p class="footer-copy">&copy; <span id="year"></span> Candie Scent Bar. All rights reserved.</p>
+    <div class="social-links">
+      <a href="https://www.instagram.com/candiescentbarr?igsh=MTRic2d0OHlqdGZndw==" target="_blank" rel="noopener" aria-label="Instagram" class="social-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.9.07 3.3.15 4.7 1.6 4.9 4.9.06 1.3.07 1.6.07 4.8 0 3.2 0 3.6-.07 4.9-.15 3.3-1.6 4.7-4.9 4.9-1.3.06-1.6.07-4.9.07-3.2 0-3.6 0-4.9-.07-3.3-.15-4.7-1.6-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12c0-3.2 0-3.6.07-4.9.15-3.3 1.6-4.7 4.9-4.9C8.4 2.2 8.8 2.2 12 2.2zm0 3.1a6.7 6.7 0 100 13.4 6.7 6.7 0 000-13.4zm0 11a4.3 4.3 0 110-8.6 4.3 4.3 0 010 8.6zm6.9-11.3a1.57 1.57 0 11-3.14 0 1.57 1.57 0 013.14 0z"/></svg>
+      </a>
+      <a href="https://www.tiktok.com/@candiescentbar?_r=1&_t=ZS-97ycG9EiVLL" target="_blank" rel="noopener" aria-label="TikTok" class="social-icon">
+        <svg viewBox="0 0 24 24"><path d="M16.5 2h-3.1v13.4a3 3 0 11-2.1-2.9V9.3a6.1 6.1 0 103.1 5.3V8.6a7.8 7.8 0 004.4 1.4V6.9a4.6 4.6 0 01-2.3-4.9z"/></svg>
+      </a>
+    </div>
+  </footer>
+  <script src="waitlist.js"></script>
+</body>
+</html>

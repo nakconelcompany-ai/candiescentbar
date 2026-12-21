@@ -195,10 +195,38 @@ section{padding:7rem 6vw;}
 .stars{color:var(--gold);letter-spacing:.15em;font-size:1.1rem;}
 .rating-value{font-weight:600;color:#fff;}
 .rating-label{font-size:.85rem;color:#d9d0c0;}
+.hero-waitlist-btn{margin-left:.7rem;color:#fff;border-color:rgba(255,255,255,.7);}
+.hero-waitlist-btn:hover{color:#fff;border-color:var(--gold);}
 
 /* ---------- Fade up ---------- */
 .fade-up{opacity:0;transform:translateY(28px);transition:opacity .8s ease, transform .8s ease;}
 .fade-up.visible{opacity:1;transform:translateY(0);}
+
+/* ---------- Perfume Waitlist ---------- */
+.waitlist{background:var(--beige);}
+.waitlist-content{max-width:760px;margin:0 auto;}
+.waitlist-content .section-head{margin-bottom:2.5rem;}
+.waitlist-card{
+  max-width:700px;
+  margin:0 auto;
+  background:rgba(255,255,255,.72);
+  border:1px solid rgba(200,164,106,.3);
+  border-radius:20px;
+  padding:2.5rem;
+  box-shadow:0 20px 50px rgba(31,31,31,.08);
+}
+.waitlist-card .form-row{margin-bottom:1.2rem;}
+.waitlist-consent{
+  display:flex;
+  align-items:flex-start;
+  gap:.7rem;
+  margin:.3rem 0 1rem;
+  color:var(--slate);
+  font-size:.84rem;
+}
+.waitlist-consent input{margin-top:.25rem;accent-color:var(--gold-dark);}
+.waitlist-privacy{text-align:center;font-size:.78rem;color:var(--slate);margin-top:1rem;}
+.waitlist-trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden;}
 
 /* ---------- Past Events Showcase ---------- */
 .gallery{background:var(--beige);}
@@ -630,6 +658,7 @@ section{padding:7rem 6vw;}
   .hero-copy p{margin-left:auto;margin-right:auto;margin-bottom:1.4rem;}
   .hero-copy h1{margin-bottom:1.1rem;}
   .rating{justify-content:center;margin-bottom:1.6rem;}
+  .hero-waitlist-btn{margin:.8rem 0 0;}
   .events-showcase{max-width:420px;}
   .reviews-grid{grid-template-columns:1fr;max-width:480px;}
   .form-row{grid-template-columns:1fr;}
@@ -639,6 +668,7 @@ section{padding:7rem 6vw;}
   .hero{padding-top:6rem;}
   .hero-copy h1{font-size:1.9rem;}
   .hero-copy p{font-size:.95rem;}
+  .waitlist-card{padding:1.6rem 1.2rem;}
   .events-showcase{max-width:100%;}
   .events-card{aspect-ratio:3/4;}
 }
