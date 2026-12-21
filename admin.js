@@ -63,7 +63,7 @@ function renderWaitlist(signups) {
   if (!signups.length) {
     const row = document.createElement('tr');
     const cell = document.createElement('td');
-    cell.colSpan = 6;
+    cell.colSpan = 7;
     cell.textContent = 'No signups yet.';
     row.appendChild(cell);
     waitlistRows.appendChild(row);
@@ -77,6 +77,14 @@ function renderWaitlist(signups) {
     addCell(row, signup.phone);
     addCell(row, new Date(signup.createdAt).toLocaleString());
     addCell(row, qualifies ? 'Early-bird offer' : 'Standard list', qualifies ? 'offer-status' : '');
+    const actionCell = document.createElement('td');
+    const deleteButton = document.createElement('button');
+    deleteButton.type = 'button';
+    deleteButton.className = 'button delete-signup-button';
+    deleteButton.textContent = 'Delete';
+    deleteButton.addEventListener('click', () => handleWaitlistDelete(signup, deleteButton));
+    actionCell.appendChild(deleteButton);
+    row.appendChild(actionCell);
     waitlistRows.appendChild(row);
   });
   waitlistSummary.textContent = `${waitlistTotal} registered · ${Math.min(waitlistTotal, earlySignupCount)} currently qualify for the offer`;
@@ -218,6 +226,38 @@ async function refreshWaitlist(button) {
     showMessage(waitlistMessage, error.message, true);
   } finally {
     button.disabled = false;
+  }
+}
+
+async function handleWaitlistDelete(signup, button) {
+  const confirmed = confirm(
+    `Permanently delete the waitlist signup for ${signup.email}? This cannot be undone. Later signups may move up for the early-bird offer.`,
+  );
+  if (!confirmed) return;
+
+  button.disabled = true;
+  button.textContent = 'Deleting…';
+  showMessage(waitlistMessage, '', false);
+
+  try {
+    await adminRequest(WAITLIST_SIGNUPS_ENDPOINT, {
+      method: 'DELETE',
+      body: JSON.stringify({ id: signup.id }),
+    });
+  } catch (error) {
+    showMessage(waitlistMessage, error.message, true);
+    button.disabled = false;
+    button.textContent = 'Delete';
+    return;
+  }
+
+  try {
+    await loadWaitlist();
+    showMessage(waitlistMessage, 'Signup deleted.', false);
+  } catch (error) {
+    showMessage(waitlistMessage, `Signup deleted, but the list could not be refreshed: ${error.message}`, true);
+    button.disabled = false;
+    button.textContent = 'Delete';
   }
 }
 

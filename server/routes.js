@@ -101,11 +101,24 @@ export async function adminSettingsRoute({ method, body, headers }) {
   return jsonResponse(200, readSettingsRow(rows));
 }
 
-export async function adminSignupsRoute({ method, headers }) {
-  if (method !== 'GET') return methodNotAllowed('GET');
+export async function adminSignupsRoute({ method, body, headers }) {
+  if (method !== 'GET' && method !== 'DELETE') return methodNotAllowed('GET or DELETE');
   requireAdmin(headers);
 
   const sql = getSql();
+  if (method === 'DELETE') {
+    const id = typeof body.id === 'string' ? body.id : '';
+    if (!/^[1-9]\d{0,18}$/.test(id)) throw new ApiError(400, 'Invalid waitlist signup ID.');
+
+    const deletedRows = await sql`
+      DELETE FROM waitlist_signups
+      WHERE id = ${id}
+      RETURNING id
+    `;
+    if (!deletedRows.length) throw new ApiError(404, 'Waitlist signup not found.');
+    return jsonResponse(200, { deleted: String(deletedRows[0].id) });
+  }
+
   const settingsRows = await sql`
     SELECT discount_label, early_signup_count
     FROM waitlist_settings
