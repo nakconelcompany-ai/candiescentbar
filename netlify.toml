@@ -38,6 +38,26 @@
   to = "/.netlify/functions/admin-reviews"
   status = 200
 
+[[redirects]]
+  from = "/api/store"
+  to = "/.netlify/functions/store"
+  status = 200
+
+[[redirects]]
+  from = "/api/admin-store"
+  to = "/.netlify/functions/admin-store"
+  status = 200
+
+[[redirects]]
+  from = "/api/paystack-checkout"
+  to = "/.netlify/functions/paystack-checkout"
+  status = 200
+
+[[redirects]]
+  from = "/api/paystack-verify"
+  to = "/.netlify/functions/paystack-verify"
+  status = 200
+
 [[headers]]
   for = "/assets/*"
   [headers.values]

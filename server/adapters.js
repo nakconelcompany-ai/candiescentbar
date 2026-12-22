@@ -35,6 +35,7 @@ export function createVercelHandler(route) {
       method: request.method,
       body: request.body,
       headers: request.headers,
+      query: request.query || {},
     });
     response.statusCode = result.status;
     for (const [name, value] of Object.entries(result.headers)) response.setHeader(name, value);
@@ -51,6 +52,7 @@ export function createNetlifyHandler(route) {
       method: event.httpMethod,
       body: rawBody,
       headers: event.headers || {},
+      query: event.queryStringParameters || {},
     });
     return {
       statusCode: result.status,

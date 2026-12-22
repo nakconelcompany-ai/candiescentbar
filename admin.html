@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin — Candie Scent Bar</title>
+  <title>Store Admin — Candie Scent Bar</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,94 +12,189 @@
 </head>
 <body>
   <section class="login-panel" id="loginPanel">
-    <h1>Candie Admin</h1>
-    <p>Sign in to manage the perfume waitlist and customer reviews.</p>
+    <div class="login-mark">CSB</div>
+    <span class="eyebrow">Candie Scent Bar</span>
+    <h1>Welcome back</h1>
+    <p>Sign in to manage your shop, orders, waitlist, and reviews.</p>
     <form id="loginForm">
       <label for="passwordInput">Admin password</label>
       <input type="password" id="passwordInput" name="password" autocomplete="current-password" required>
-      <button class="button button-primary" id="unlockBtn" type="submit">Sign In</button>
+      <button class="button button-primary" id="unlockBtn" type="submit">Sign in</button>
       <p class="form-message" id="loginMessage" role="status" aria-live="polite"></p>
     </form>
   </section>
 
-  <div id="adminApp" hidden>
-    <header class="admin-header">
-      <div>
-        <h1>Candie Scent Bar Admin</h1>
-        <span>Waitlist & Reviews</span>
+  <div class="admin-app" id="adminApp" hidden>
+    <aside class="admin-sidebar">
+      <a class="admin-brand" href="index.html">
+        <span class="admin-brand-mark">CSB</span>
+        <span><strong>Candie</strong><small>SCENT BAR</small></span>
+      </a>
+      <nav class="admin-nav" aria-label="Admin sections">
+        <button type="button" class="admin-nav-item is-active" data-view="overview"><span>01</span>Overview</button>
+        <button type="button" class="admin-nav-item" data-view="products"><span>02</span>Products</button>
+        <button type="button" class="admin-nav-item" data-view="orders"><span>03</span>Orders</button>
+        <button type="button" class="admin-nav-item" data-view="waitlist"><span>04</span>Waitlist</button>
+        <button type="button" class="admin-nav-item" data-view="reviews"><span>05</span>Reviews</button>
+        <button type="button" class="admin-nav-item" data-view="settings"><span>06</span>Store settings</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <a href="shop.html" target="_blank" rel="noopener">View storefront ↗</a>
+        <button class="button button-sidebar" id="signOutButton" type="button">Sign out</button>
       </div>
-      <button class="button button-secondary" id="signOutButton" type="button">Sign Out</button>
-    </header>
+    </aside>
 
-    <main>
-      <section class="panel">
-        <div class="section-title">
-          <div>
-            <h2>Perfume Launch Waitlist</h2>
-            <p>Manage the early-bird offer and review registrations in signup order.</p>
-          </div>
-          <div class="actions">
-            <button class="button button-secondary" id="refreshWaitlistButton" type="button">Refresh</button>
-            <button class="button button-primary" id="exportWaitlistButton" type="button">Export CSV</button>
-          </div>
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div>
+          <span class="eyebrow">Store management</span>
+          <h1 id="pageTitle">Overview</h1>
         </div>
+        <a class="topbar-store-link" href="shop.html" target="_blank" rel="noopener">Open shop ↗</a>
+      </header>
 
-        <form id="waitlistSettingsForm" class="settings-form">
-          <div class="form-field">
-            <label for="waitlistDiscount">Discount details</label>
-            <input id="waitlistDiscount" name="discount" type="text" maxlength="100" placeholder="For example, 15% off" required>
+      <main class="admin-content">
+        <section class="admin-view is-visible" id="view-overview">
+          <div class="welcome-banner">
+            <div><span class="eyebrow">Your fragrance house</span><h2>Good to see you.</h2><p>Here’s what’s happening with Candie Scent Bar.</p></div>
+            <span class="welcome-mark">C</span>
           </div>
-          <div class="form-field">
-            <label for="earlySignupCount">Number of early-bird spots</label>
-            <input id="earlySignupCount" name="earlySignupCount" type="number" min="0" max="5000" step="1" required>
+          <div class="stat-grid">
+            <article class="stat-card"><span>Published perfumes</span><strong id="overviewProducts">—</strong><small>In your storefront</small></article>
+            <article class="stat-card"><span>Orders</span><strong id="overviewOrders">—</strong><small>Latest 200 orders</small></article>
+            <article class="stat-card"><span>Waitlist guests</span><strong id="overviewWaitlist">—</strong><small>Perfume launch registrations</small></article>
+            <article class="stat-card"><span>Reviews to approve</span><strong id="overviewReviews">—</strong><small>Awaiting moderation</small></article>
           </div>
-          <button class="button button-primary" type="submit">Save Offer</button>
-          <p class="form-message" id="waitlistMessage" role="status" aria-live="polite"></p>
-        </form>
+          <div class="panel quick-panel">
+            <div class="section-heading"><div><span class="eyebrow">Quick start</span><h2>Make the shop yours</h2></div></div>
+            <div class="quick-actions">
+              <button type="button" class="quick-action" data-view="products"><span>01</span><strong>Add a perfume</strong><small>Set a name, photo, size and price</small></button>
+              <button type="button" class="quick-action" data-view="settings"><span>02</span><strong>Set delivery details</strong><small>Choose currency, regions and shipping fee</small></button>
+              <button type="button" class="quick-action" data-view="settings"><span>03</span><strong>Connect Paystack</strong><small>Securely configure your payment secret</small></button>
+            </div>
+          </div>
+        </section>
 
-        <p class="summary" id="waitlistSummary">Waitlist is loading…</p>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Registered</th>
-                <th>Offer</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="waitlistRows"></tbody>
-          </table>
-        </div>
-        <p class="table-note" id="waitlistTableNote"></p>
-      </section>
-
-      <section class="panel">
-        <div class="section-title">
-          <div>
-            <h2>Pending Reviews</h2>
-            <p>Approve reviews before they appear publicly.</p>
+        <section class="admin-view" id="view-products" hidden>
+          <div class="section-heading page-section-heading">
+            <div><span class="eyebrow">Your collection</span><h2>Perfume products</h2><p>Add products, update prices, and choose what customers can see. Sample products are marked DEMO and cannot be purchased until you edit them.</p></div>
+            <a class="button button-secondary" href="shop.html" target="_blank" rel="noopener">Preview shop</a>
           </div>
-          <span class="count" id="pendingCount">0 waiting</span>
-        </div>
-        <div id="pendingList"></div>
-        <p class="empty-state" id="emptyState">No pending reviews right now.</p>
-      </section>
-
-      <section class="panel">
-        <div class="section-title">
-          <div>
-            <h2>Published Reviews</h2>
-            <p>These reviews are visible on the public site.</p>
+          <div class="panel">
+            <h3 id="productFormTitle">Add a perfume</h3>
+            <form id="productForm" class="admin-form">
+              <input id="productId" type="hidden">
+              <label>Product name<input id="productName" required maxlength="120" placeholder="Candie Signature"></label>
+              <label>Size / volume<input id="productSize" maxlength="40" placeholder="50 ml"></label>
+              <label>Price<input id="productPrice" type="number" min="0.01" step="0.01" required placeholder="0.00"></label>
+              <label class="form-wide">Description<textarea id="productDescription" rows="3" maxlength="2000" placeholder="Describe the notes, character, and feeling of this fragrance."></textarea></label>
+              <label class="form-wide">Product image URL or site path<input id="productImage" maxlength="1000" placeholder="/assets/images/perfume.webp"></label>
+              <label class="toggle-field"><input id="productActive" type="checkbox"> Publish this product in the shop</label>
+              <label class="toggle-field form-wide"><input id="confirmProductReal" type="checkbox"> I confirm this is a real product and its price is accurate</label>
+              <div class="form-actions form-wide">
+                <button class="button button-primary" id="saveProductButton" type="submit">Save product</button>
+                <button class="button button-secondary" id="cancelProductEdit" type="button" hidden>Cancel edit</button>
+                <p class="form-message" id="productMessage" role="status" aria-live="polite"></p>
+              </div>
+            </form>
           </div>
-          <span class="count" id="publishedCount">0 live</span>
-        </div>
-        <div id="publishedList"></div>
-        <p class="empty-state" id="publishedEmptyState">No published reviews yet.</p>
-      </section>
-    </main>
+          <div class="section-heading list-heading"><div><h2>Your products</h2><p>Unpublished products are saved but hidden from customers.</p></div></div>
+          <div class="product-admin-grid" id="adminProducts"></div>
+          <p class="empty-state" id="productsEmpty">No products yet. Add your first perfume above.</p>
+        </section>
+
+        <section class="admin-view" id="view-orders" hidden>
+          <div class="section-heading page-section-heading">
+            <div><span class="eyebrow">Sales</span><h2>Customer orders</h2><p>Review payment and update the fulfillment status.</p></div>
+            <button type="button" class="button button-secondary" id="refreshOrdersButton">Refresh orders</button>
+          </div>
+          <p class="form-message" id="ordersMessage" role="status"></p>
+          <div class="panel table-panel">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Fulfillment</th><th>Date</th></tr></thead>
+                <tbody id="ordersRows"></tbody>
+              </table>
+            </div>
+          </div>
+          <p class="empty-state" id="ordersEmpty">No orders have been placed yet.</p>
+        </section>
+
+        <section class="admin-view" id="view-waitlist" hidden>
+          <div class="section-heading page-section-heading">
+            <div><span class="eyebrow">Launch community</span><h2>Perfume waitlist</h2><p>Manage the early-bird offer and review registrations in signup order.</p></div>
+            <div class="button-row">
+              <button class="button button-secondary" id="refreshWaitlistButton" type="button">Refresh</button>
+              <button class="button button-primary" id="exportWaitlistButton" type="button">Export CSV</button>
+            </div>
+          </div>
+          <div class="panel">
+            <form id="waitlistSettingsForm" class="admin-form waitlist-settings-form">
+              <label>Discount details<input id="waitlistDiscount" name="discount" type="text" maxlength="100" placeholder="For example, 15% off" required></label>
+              <label>Early-bird places<input id="earlySignupCount" name="earlySignupCount" type="number" min="0" max="5000" step="1" required></label>
+              <div class="form-actions"><button class="button button-primary" type="submit">Save offer</button></div>
+              <p class="form-message" id="waitlistMessage" role="status" aria-live="polite"></p>
+            </form>
+            <p class="summary" id="waitlistSummary">Waitlist is loading…</p>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Registered</th><th>Offer</th><th>Action</th></tr></thead>
+                <tbody id="waitlistRows"></tbody>
+              </table>
+            </div>
+            <p class="table-note" id="waitlistTableNote"></p>
+          </div>
+        </section>
+
+        <section class="admin-view" id="view-reviews" hidden>
+          <div class="section-heading page-section-heading"><div><span class="eyebrow">Community</span><h2>Customer reviews</h2><p>Approve reviews before they appear publicly.</p></div></div>
+          <div class="panel">
+            <div class="section-heading"><div><h3>Pending reviews</h3></div><span class="count" id="pendingCount">0 waiting</span></div>
+            <div id="pendingList"></div>
+            <p class="empty-state" id="emptyState">No pending reviews right now.</p>
+          </div>
+          <div class="panel">
+            <div class="section-heading"><div><h3>Published reviews</h3></div><span class="count" id="publishedCount">0 live</span></div>
+            <div id="publishedList"></div>
+            <p class="empty-state" id="publishedEmptyState">No published reviews yet.</p>
+          </div>
+        </section>
+
+        <section class="admin-view" id="view-settings" hidden>
+          <div class="section-heading page-section-heading"><div><span class="eyebrow">Delivery & payments</span><h2>Store settings</h2><p>Set the storefront currency and delivery information. Keep payment credentials private.</p></div></div>
+          <div class="panel">
+            <form id="storeSettingsForm" class="admin-form">
+              <label>Store currency
+                <select id="storeCurrency" required>
+                  <option value="NGN">NGN — Nigerian naira</option>
+                  <option value="GHS">GHS — Ghanaian cedi</option>
+                  <option value="ZAR">ZAR — South African rand</option>
+                  <option value="KES">KES — Kenyan shilling</option>
+                  <option value="USD">USD — US dollar</option>
+                </select>
+              </label>
+              <p class="form-help form-wide">Choose a currency supported by your Paystack merchant account.</p>
+              <label>Flat shipping fee<input id="shippingFee" type="number" min="0" step="0.01" required></label>
+              <label class="form-wide">Shipping countries<input id="shippingRegions" maxlength="200" required placeholder="Nigeria, Ghana (comma-separated), or Worldwide"></label>
+              <label class="form-wide">Delivery notes<textarea id="shippingNote" maxlength="500" rows="3" placeholder="Estimated delivery times or extra information"></textarea></label>
+              <div class="form-actions form-wide">
+                <button class="button button-primary" type="submit">Save store settings</button>
+                <p class="form-message" id="settingsMessage" role="status" aria-live="polite"></p>
+              </div>
+            </form>
+          </div>
+          <div class="panel payment-setup-panel">
+            <span class="eyebrow">Secure checkout</span>
+            <h3>Paystack connection</h3>
+            <p id="paystackStatus">Checking payment configuration…</p>
+            <div class="setup-notice">
+              <strong>Keep your secret key out of this admin form.</strong>
+              <span>Add <code>PAYSTACK_SECRET_KEY</code> as a secret environment variable in Vercel and Netlify. Add <code>SITE_URL</code> with the matching deployed site URL, then redeploy.</span>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
   </div>
   <script src="admin.js"></script>
 </body>

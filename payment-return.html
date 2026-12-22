@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Status — Candie Scent Bar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;500;600;700&family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="shop.css">
+</head>
+<body>
+  <header class="site-header scrolled">
+    <div class="header-inner">
+      <a href="index.html#home" class="brand"><img src="assets/images/logo.webp" alt="Candie Scent Bar" class="brand-logo"></a>
+      <nav class="main-nav"><a href="index.html" class="nav-link">Home</a><a href="shop.html" class="nav-link">Shop</a></nav>
+      <a class="header-cart" id="headerCartButton" href="shop.html#cart" aria-label="Shopping bag">
+        <img src="cart.png" alt="">
+        <span class="cart-badge" id="headerCartCount" hidden>0</span>
+      </a>
+    </div>
+  </header>
+  <main class="payment-result">
+    <section class="payment-result-card">
+      <span class="eyebrow">Candie Scent Bar</span>
+      <h1 id="paymentTitle">Checking your payment…</h1>
+      <p id="paymentMessage" role="status" aria-live="polite">Please wait while we confirm your order with Paystack.</p>
+      <a class="btn btn-gold" id="paymentLink" href="shop.html">Return to the shop</a>
+    </section>
+  </main>
+  <script src="cart-badge.js"></script>
+  <script src="payment-return.js"></script>
+</body>
+</html>

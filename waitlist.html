@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;500;600;700&family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="waitlist-page.css">
+  <link rel="stylesheet" href="shop.css">
 </head>
 <body>
   <header class="site-header scrolled" id="siteHeader">
@@ -19,10 +20,15 @@
       </a>
       <nav class="main-nav" id="mainNav">
         <a href="index.html#home" class="nav-link">Home</a>
+        <a href="shop.html" class="nav-link">Shop</a>
         <a href="index.html#gallery" class="nav-link">Past Events</a>
         <a href="index.html#reviews" class="nav-link">Reviews</a>
-        <a href="index.html#book" class="nav-link nav-cta">Book</a>
+        <a href="booking.html" class="nav-link nav-cta">Book</a>
       </nav>
+      <a class="header-cart" id="headerCartButton" href="shop.html#cart" aria-label="Shopping bag">
+        <img src="cart.png" alt="">
+        <span class="cart-badge" id="headerCartCount" hidden>0</span>
+      </a>
       <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
         <span></span><span></span><span></span>
       </button>
@@ -79,6 +85,7 @@
       </a>
     </div>
   </footer>
+  <script src="cart-badge.js"></script>
   <script src="waitlist.js"></script>
 </body>
 </html>

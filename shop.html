@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop Perfume — Candie Scent Bar</title>
+  <meta name="description" content="Shop signature fragrances from Candie Scent Bar.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;500;600;700&family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="shop.css">
+</head>
+<body>
+  <header class="site-header scrolled" id="siteHeader">
+    <div class="header-inner">
+      <a href="index.html#home" class="brand">
+        <img src="assets/images/logo.webp" alt="Candie Scent Bar" class="brand-logo">
+      </a>
+      <nav class="main-nav" id="mainNav">
+        <a href="index.html#home" class="nav-link">Home</a>
+        <a href="shop.html" class="nav-link">Shop</a>
+        <a href="waitlist.html" class="nav-link">Waitlist</a>
+        <a href="index.html#gallery" class="nav-link">Past Events</a>
+        <a href="index.html#reviews" class="nav-link">Reviews</a>
+        <a href="booking.html" class="nav-link nav-cta">Book</a>
+      </nav>
+      <a class="header-cart" id="headerCartButton" href="#cart" aria-label="Shopping bag">
+        <img src="cart.png" alt="">
+        <span class="cart-badge" id="headerCartCount" hidden>0</span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="nav-backdrop" id="navBackdrop"></div>
+
+  <main>
+    <section class="shop-hero">
+      <span class="eyebrow">The Candie Collection</span>
+      <h1>Find Your Signature</h1>
+      <p>Discover fragrances made to leave a lasting impression.</p>
+    </section>
+
+    <section class="shop-section">
+      <p class="shop-message" id="shopMessage" role="status">Loading the collection…</p>
+      <div class="shop-toolbar" id="shopToolbar" hidden>
+        <input class="shop-search" id="productSearch" type="search" placeholder="Search perfumes…" aria-label="Search perfumes">
+        <select class="shop-sort" id="productSort" aria-label="Sort products">
+          <option value="featured">Featured</option>
+          <option value="price-low">Price: low to high</option>
+          <option value="price-high">Price: high to low</option>
+          <option value="newest">Newest first</option>
+        </select>
+        <button class="wishlist-filter" id="wishlistFilter" type="button" aria-pressed="false">♡ Favorites</button>
+      </div>
+      <p class="results-count" id="resultsCount" hidden></p>
+      <div class="product-grid" id="productGrid"></div>
+    </section>
+
+    <section class="cart-section" id="cart">
+      <div class="cart-heading">
+        <div>
+          <span class="eyebrow">Your Selection</span>
+          <h2>Your Shopping Bag</h2>
+        </div>
+        <button class="text-button" id="clearCartButton" type="button" hidden>Clear bag</button>
+      </div>
+      <p class="cart-empty" id="cartEmpty">Your shopping bag is empty. Choose a fragrance above to begin.</p>
+      <div class="cart-items" id="cartItems"></div>
+      <div class="cart-totals" id="cartTotals" hidden>
+        <div><span>Subtotal</span><strong id="cartSubtotal">—</strong></div>
+        <div><span>Shipping</span><strong id="cartShipping">—</strong></div>
+        <div class="cart-grand-total"><span>Total</span><strong id="cartTotal">—</strong></div>
+        <p id="shippingDetails"></p>
+      </div>
+
+      <form class="checkout-form" id="checkoutForm" hidden>
+        <h3>Delivery details</h3>
+        <div class="checkout-grid">
+          <label>Full name<input name="name" autocomplete="name" required maxlength="120"></label>
+          <label>Email address<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+          <label>Phone number<input name="phone" type="tel" autocomplete="tel" required maxlength="40"></label>
+          <label>Country<input name="country" autocomplete="country-name" required maxlength="100"></label>
+          <label>City<input name="city" autocomplete="address-level2" required maxlength="100"></label>
+          <label class="checkout-full">Street address<input name="address" autocomplete="street-address" required maxlength="300"></label>
+        </div>
+        <button class="btn btn-gold checkout-button" type="submit">Continue to secure payment</button>
+        <p class="checkout-message" id="checkoutMessage" role="status" aria-live="polite"></p>
+        <p class="checkout-security">Payments are securely processed by Paystack. Your card details are never stored on this website.</p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <img src="assets/images/logo.webp" alt="Candie Scent Bar" class="footer-logo">
+    <p class="footer-copy">&copy; <span id="year"></span> Candie Scent Bar. All rights reserved.</p>
+    <div class="social-links">
+      <a href="https://www.instagram.com/candiescentbarr?igsh=MTRic2d0OHlqdGZndw==" target="_blank" rel="noopener" aria-label="Instagram" class="social-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.9.07 3.3.15 4.7 1.6 4.9 4.9.06 1.3.07 1.6.07 4.8 0 3.2 0 3.6-.07 4.9-.15 3.3-1.6 4.7-4.9 4.9-1.3.06-1.6.07-4.9.07-3.2 0-3.6 0-4.9-.07-3.3-.15-4.7-1.6-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12c0-3.2 0-3.6.07-4.9.15-3.3 1.6-4.7 4.9-4.9C8.4 2.2 8.8 2.2 12 2.2zm0 3.1a6.7 6.7 0 100 13.4 6.7 6.7 0 000-13.4zm0 11a4.3 4.3 0 110-8.6 4.3 4.3 0 010 8.6zm6.9-11.3a1.57 1.57 0 11-3.14 0 1.57 1.57 0 013.14 0z"/></svg>
+      </a>
+      <a href="https://www.tiktok.com/@candiescentbar?_r=1&_t=ZS-97ycG9EiVLL" target="_blank" rel="noopener" aria-label="TikTok" class="social-icon">
+        <svg viewBox="0 0 24 24"><path d="M16.5 2h-3.1v13.4a3 3 0 11-2.1-2.9V9.3a6.1 6.1 0 103.1 5.3V8.6a7.8 7.8 0 004.4 1.4V6.9a4.6 4.6 0 01-2.3-4.9z"/></svg>
+      </a>
+    </div>
+  </footer>
+  <script src="cart-badge.js"></script>
+  <script src="shop.js"></script>
+</body>
+</html>

@@ -4,11 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Candie Scent Bar — Crafting Presence. Defining Legacy.</title>
-<meta name="description" content="Candie Scent Bar creates bespoke fragrance experiences for celebrations. Join the waitlist for first access to our upcoming signature perfume.">
+<meta name="description" content="Shop signature perfumes from Candie Scent Bar and discover bespoke fragrance experiences for your special celebrations.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;500;600;700&family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="shop.css">
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 </head>
 <body>
@@ -20,11 +21,16 @@
     </a>
     <nav class="main-nav" id="mainNav">
       <a href="#home" class="nav-link">Home</a>
+      <a href="shop.html" class="nav-link">Shop</a>
       <a href="waitlist.html" class="nav-link">Waitlist</a>
       <a href="#gallery" class="nav-link">Past Events</a>
       <a href="#reviews" class="nav-link">Reviews</a>
-      <a href="#book" class="nav-link nav-cta">Book</a>
+      <a href="booking.html" class="nav-link nav-cta">Book</a>
     </nav>
+    <a class="header-cart" id="headerCartButton" href="shop.html#cart" aria-label="Shopping bag">
+      <img src="cart.png" alt="">
+      <span class="cart-badge" id="headerCartCount" hidden>0</span>
+    </a>
     <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
       <span></span><span></span><span></span>
     </button>
@@ -50,9 +56,22 @@
           <span class="rating-value">4.9</span>
           <span class="rating-label">Customer Rating</span>
         </div>
-        <a href="#book" class="btn btn-gold">Book Now</a>
-        <a href="waitlist.html" class="btn btn-outline-gold hero-waitlist-btn">Join the Waitlist</a>
+        <a href="booking.html" class="btn btn-gold">Book Now</a>
       </div>
+    </div>
+  </section>
+
+  <section class="home-shop" id="shop">
+    <div class="section-head fade-up">
+      <span class="eyebrow">The Candie Collection</span>
+      <h2>Find Your Signature</h2>
+      <p>Discover fragrances made to leave a lasting impression.</p>
+    </div>
+    <div class="home-shop-grid" id="homeShopGrid">
+      <p class="home-shop-message" id="homeShopMessage">Our collection is loading…</p>
+    </div>
+    <div class="home-shop-action">
+      <a href="shop.html" class="btn btn-outline-gold">Explore the Shop</a>
     </div>
   </section>
 
@@ -198,92 +217,6 @@
     </div>
   </section>
 
-  <section class="booking" id="book">
-    <div class="section-head fade-up">
-      <span class="eyebrow">Reserve Your Experience</span>
-      <h2>Book Your Scent Bar</h2>
-      <p>Tell us about your occasion and our team will craft a fragrance moment around it.</p>
-    </div>
-
-    <form class="booking-card fade-up" id="bookingForm" novalidate>
-
-      <div class="form-row">
-        <div class="field">
-          <label for="fullName">Full Name</label>
-          <input type="text" id="fullName" name="fullName" required autocomplete="name">
-        </div>
-        <div class="field">
-          <label for="email">Email Address</label>
-          <input type="email" id="email" name="email" required autocomplete="email">
-        </div>
-      </div>
-
-      <div class="form-row">
-        <div class="field">
-          <label for="phone">Phone Number</label>
-          <input type="tel" id="phone" name="phone" required autocomplete="tel">
-        </div>
-        <div class="field">
-          <label for="eventType">Event Type</label>
-          <select id="eventType" name="eventType" required>
-            <option value="" disabled selected>Select event type</option>
-            <option>Birthday</option>
-            <option>Wedding</option>
-            <option>Anniversary</option>
-            <option>Burial</option>
-            <option>Naming Ceremony</option>
-            <option>Corporate Event</option>
-            <option>Other</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="form-row">
-        <div class="field">
-          <label for="eventDate">Event Date</label>
-          <input type="date" id="eventDate" name="eventDate" required>
-        </div>
-        <div class="field">
-          <label for="eventTime">Preferred Time</label>
-          <input type="time" id="eventTime" name="eventTime" required>
-        </div>
-      </div>
-
-      <div class="form-row">
-        <div class="field">
-          <label for="country">Country</label>
-          <select id="country" name="country" required>
-            <option value="US" data-symbol="$" selected>United States</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="budget">Budget</label>
-          <div class="budget-input">
-            <span class="currency-symbol" id="currencySymbol">$</span>
-            <input type="number" id="budget" name="budget" min="0" placeholder="0.00" required>
-          </div>
-        </div>
-      </div>
-
-      <div class="form-row">
-        <div class="field field-full">
-          <label for="location">Event Location</label>
-          <input type="text" id="location" name="location" placeholder="Venue or address" required>
-        </div>
-      </div>
-
-      <div class="form-row">
-        <div class="field field-full">
-          <label for="notes">Additional Notes <span class="optional">(optional)</span></label>
-          <textarea id="notes" name="notes" rows="3" placeholder="Anything else we should know?"></textarea>
-        </div>
-      </div>
-
-      <button type="submit" class="btn btn-gold btn-submit">Submit Booking</button>
-      <p class="form-success" id="formSuccess">Thank you — your booking request has been received. We'll be in touch shortly.</p>
-    </form>
-  </section>
-
 </main>
 
 <footer class="site-footer">
@@ -307,5 +240,7 @@
 </div>
 
 <script src="script.js"></script>
+<script src="cart-badge.js"></script>
+<script src="home-shop.js"></script>
 </body>
 </html>

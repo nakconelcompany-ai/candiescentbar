@@ -1,19 +1,31 @@
 # Candie Scent Bar
 
-## Perfume launch waitlist setup
+## Deploy and configure the storefront
 
-The waitlist uses Neon Postgres for private signup storage and the same `/api/*` routes on Vercel and Netlify.
+The site includes a perfume storefront, Paystack-hosted checkout, a standalone booking page, the launch waitlist, and one authenticated admin dashboard. Neon Postgres stores products, shipping configuration, orders, waitlist entries, and waitlist settings.
 
-1. In the Neon SQL Editor, run [`database/schema.sql`](./database/schema.sql) once.
-2. Add these environment variables to both the Vercel and Netlify project settings:
+1. In the Neon SQL Editor for the database used by your host, run the latest [`database/schema.sql`](./database/schema.sql). It is safe to run on an existing setup: it keeps existing waitlist data and creates the shop tables/settings.
+2. Set these environment variables for the deployed site in Vercel or Netlify:
    - `DATABASE_URL`: the Neon connection string. Keep it private.
-   - `ADMIN_PASSWORD`: a new, unique password of at least 16 characters for the admin page.
-   - `ADMIN_SESSION_SECRET`: a random secret of at least 32 characters. Use a different value from the admin password.
-3. Redeploy both sites so the serverless functions receive the environment variables.
-4. Open `/admin.html` on either deployed site, sign in, and set the discount text and number of early signups that qualify. The public signup page is `/waitlist.html`.
+   - `ADMIN_PASSWORD`: a new, unique admin password of at least 16 characters.
+   - `ADMIN_SESSION_SECRET`: a private random secret of at least 32 characters.
+   - `PAYSTACK_SECRET_KEY`: your Paystack secret key. Start with a test key; store it only as a secret environment variable, never in the code, browser, or admin form.
+   - `SITE_URL`: the full canonical HTTPS URL for that deployment, such as `https://your-site.vercel.app`. Set the correct host URL separately in Vercel and Netlify.
+3. Redeploy after setting environment variables.
+4. Sign in at `/admin.html`. The SQL setup seeds three clearly marked preview perfumes so the shop has example products; they cannot be purchased until edited. Replace their names, descriptions, prices, sizes, and images in **Products**, or add your own. Publish products when ready. Set the store currency and shipping fee/destinations/notes in **Store settings**.
+5. The checkout callback is generated from `SITE_URL`. Verify your Paystack merchant account supports the selected currency. Complete test transactions before switching to a live secret key.
+6. Customers can browse `/shop.html` and submit orders for Paystack-hosted checkout. Payment is confirmed against Paystack on return before the order is marked paid. Manage paid order fulfillment in the admin dashboard.
 
-The public form collects name, email, and consent to receive launch updates. Email addresses are unique in the database. The admin page shows signups in registration order, marks the first configured number as eligible, can export the list as CSV, and can permanently delete individual signups. Deleting a signup may move later registrations into early-bird eligibility.
+Keep the Paystack secret and Neon connection string private. To enable payments, the merchant must provide and configure their own Paystack account credentials. Do not paste credentials into chat or commit them.
 
-Waitlist settings, signup management, and review moderation are together in `/admin.html`. Its password is checked by the serverless API and must be configured as a deployment environment variable; do not add it to HTML or JavaScript.
+## Site pages
+
+- `/`: home, featured products, events, and reviews.
+- `/shop.html`: searchable product catalog, price sorting, favorites, image cart badge, cart, shipping details, and checkout.
+- `/booking.html`: the event booking request form.
+- `/waitlist.html`: perfume launch waitlist.
+- `/admin.html`: products, orders, shipping/currency settings, waitlist, and reviews.
+
+The public waitlist collects name, email, and consent to receive launch updates. Email addresses are unique. The admin can manage the early-bird offer, export registrations to CSV, and permanently delete individual signups.
 
 For local development, install dependencies with `npm install`, create an untracked `.env` based on [`.env.example`](./.env.example), then use `vercel dev` or `netlify dev`. A static file server alone cannot run the API functions.

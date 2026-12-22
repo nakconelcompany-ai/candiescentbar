@@ -194,18 +194,6 @@ videoModalClose?.addEventListener('click', closeVideoModal);
 videoModal?.addEventListener('click', (e) => { if (e.target === videoModal) closeVideoModal(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && videoModal.classList.contains('is-open')) closeVideoModal(); });
 
-// Currency auto-switch
-const countrySelect = document.getElementById('country');
-const currencySymbol = document.getElementById('currencySymbol');
-countrySelect.addEventListener('change', () => {
-  const opt = countrySelect.options[countrySelect.selectedIndex];
-  currencySymbol.textContent = opt.dataset.symbol || '—';
-});
-
-// Disable past dates
-const eventDate = document.getElementById('eventDate');
-eventDate.min = new Date().toISOString().split('T')[0];
-
 // Footer year
 document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -444,56 +432,4 @@ reviewForm.addEventListener('submit', async (e) => {
     rating: `${rating} / 5`,
     message: text,
   }).catch(err => console.error('EmailJS review notification failed:', err));
-});
-
-// Booking form submit
-const bookingForm = document.getElementById('bookingForm');
-const formSuccess = document.getElementById('formSuccess');
-bookingForm.addEventListener('submit', (e) => {
-  e.preventDefault();
-  if (!bookingForm.checkValidity()) {
-    bookingForm.reportValidity();
-    return;
-  }
-
-  const submitBtn = bookingForm.querySelector('.btn-submit');
-  const originalBtnText = submitBtn.textContent;
-  submitBtn.disabled = true;
-  submitBtn.textContent = 'Sending…';
-
-  const opt = countrySelect.options[countrySelect.selectedIndex];
-  const templateParams = {
-    form_type: 'Booking Request',
-    from_name: document.getElementById('fullName').value.trim(),
-    from_email: document.getElementById('email').value.trim(),
-    phone: document.getElementById('phone').value.trim(),
-    event_type: document.getElementById('eventType').value,
-    event_date: document.getElementById('eventDate').value,
-    event_time: document.getElementById('eventTime').value,
-    country: opt.textContent,
-    budget: `${currencySymbol.textContent} ${document.getElementById('budget').value}`,
-    location: document.getElementById('location').value.trim(),
-    rating: '—',
-    message: document.getElementById('notes').value.trim() || 'No additional notes',
-  };
-
-  const originalSuccessText = formSuccess.textContent;
-
-  emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
-    .then(() => {
-      formSuccess.textContent = originalSuccessText;
-      formSuccess.classList.remove('error');
-      formSuccess.classList.add('show');
-      bookingForm.reset();
-      currencySymbol.textContent = '—';
-    })
-    .catch((err) => {
-      console.error('EmailJS booking submission failed:', err);
-      formSuccess.textContent = "Something went wrong sending your request — please try again or contact us directly.";
-      formSuccess.classList.add('show', 'error');
-    })
-    .finally(() => {
-      submitBtn.disabled = false;
-      submitBtn.textContent = originalBtnText;
-    });
 });
