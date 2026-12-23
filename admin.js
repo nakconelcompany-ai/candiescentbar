@@ -273,9 +273,11 @@ function renderProducts() {
     card.className = 'product-admin-card';
     const imageWrap = document.createElement('div');
     imageWrap.className = 'product-admin-image';
-    if (product.imageUrl) {
+    const primaryImageUrl = product.imageUrl
+      || (Array.isArray(product.images) && product.images[0] ? product.images[0].url : '');
+    if (primaryImageUrl) {
       const image = document.createElement('img');
-      image.src = product.imageUrl;
+      image.src = primaryImageUrl;
       image.alt = product.name;
       image.loading = 'lazy';
       image.onerror = () => {
