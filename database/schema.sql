@@ -56,6 +56,19 @@ CREATE TABLE IF NOT EXISTS store_products (
 ALTER TABLE store_products ADD COLUMN IF NOT EXISTS is_demo boolean NOT NULL DEFAULT false;
 ALTER TABLE store_products ADD COLUMN IF NOT EXISTS seed_key text UNIQUE;
 
+CREATE TABLE IF NOT EXISTS store_product_images (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  product_id bigint NOT NULL REFERENCES store_products (id) ON DELETE CASCADE,
+  file_name text NOT NULL CHECK (char_length(file_name) BETWEEN 1 AND 180),
+  mime_type text NOT NULL CHECK (mime_type IN ('image/jpeg', 'image/png', 'image/webp')),
+  image_data bytea NOT NULL,
+  sort_order smallint NOT NULL DEFAULT 0 CHECK (sort_order BETWEEN 0 AND 9),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS store_product_images_product_idx
+  ON store_product_images (product_id, sort_order, created_at);
+
 INSERT INTO store_products (name, description, size_label, image_url, price_minor, is_active, is_demo, seed_key)
 VALUES
   ('Velvet Bloom Eau de Parfum', 'A soft floral sample profile with a warm, elegant finish. Replace this demo copy with your real fragrance notes.', '50 ml', '/assets/images/hero-bg-2.webp', 1250000, true, true, 'demo-velvet-bloom'),

@@ -16,10 +16,13 @@ function createHomeProduct(product, currency) {
     tag.textContent = 'Preview item';
     imageWrap.appendChild(tag);
   }
-  if (product.imageUrl) {
+  const mainImageUrl = product.imageUrl || (Array.isArray(product.images) && product.images.length
+    ? product.images[0].url
+    : '');
+  if (mainImageUrl) {
     const image = document.createElement('img');
     image.className = 'product-image';
-    image.src = product.imageUrl;
+    image.src = mainImageUrl;
     image.alt = product.name;
     image.loading = 'lazy';
     imageWrap.appendChild(image);

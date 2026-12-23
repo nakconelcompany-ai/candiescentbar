@@ -49,6 +49,16 @@
   status = 200
 
 [[redirects]]
+  from = "/api/admin-product-images"
+  to = "/.netlify/functions/admin-product-images"
+  status = 200
+
+[[redirects]]
+  from = "/api/product-image"
+  to = "/.netlify/functions/product-image"
+  status = 200
+
+[[redirects]]
   from = "/api/paystack-checkout"
   to = "/.netlify/functions/paystack-checkout"
   status = 200

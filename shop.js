@@ -70,10 +70,15 @@ function makeProductCard(product) {
   card.className = 'product-card';
   const imageWrap = document.createElement('div');
   imageWrap.className = 'product-image-wrap';
-  if (product.imageUrl) {
+  const uploadedImages = Array.isArray(product.images) ? product.images.filter((image) => image && image.url) : [];
+  const displayImages = product.imageUrl
+    ? [{ url: product.imageUrl }, ...uploadedImages.filter((image) => image.url !== product.imageUrl)]
+    : uploadedImages;
+  let mainImage;
+  if (displayImages.length) {
     const image = document.createElement('img');
     image.className = 'product-image';
-    image.src = product.imageUrl;
+    image.src = displayImages[0].url;
     image.alt = product.name;
     image.loading = 'lazy';
     image.onerror = () => {
@@ -84,6 +89,7 @@ function makeProductCard(product) {
       imageWrap.appendChild(placeholder);
     };
     imageWrap.appendChild(image);
+    mainImage = image;
   } else {
     const placeholder = document.createElement('div');
     placeholder.className = 'product-image-placeholder';
@@ -104,6 +110,29 @@ function makeProductCard(product) {
   favoriteButton.setAttribute('aria-pressed', String(wishlist.includes(product.id)));
   favoriteButton.addEventListener('click', () => toggleFavorite(product.id));
   imageWrap.appendChild(favoriteButton);
+  let thumbnails;
+  if (displayImages.length > 1) {
+    thumbnails = document.createElement('div');
+    thumbnails.className = 'product-image-thumbnails';
+    displayImages.forEach((productImage, index) => {
+      const thumbnail = document.createElement('button');
+      thumbnail.type = 'button';
+      thumbnail.className = `product-image-thumbnail${index === 0 ? ' is-active' : ''}`;
+      thumbnail.setAttribute('aria-label', `Show product image ${index + 1}`);
+      const thumbnailImage = document.createElement('img');
+      thumbnailImage.src = productImage.url;
+      thumbnailImage.alt = '';
+      thumbnailImage.loading = 'lazy';
+      thumbnail.appendChild(thumbnailImage);
+      thumbnail.addEventListener('click', () => {
+        mainImage.src = productImage.url;
+        thumbnails.querySelectorAll('.product-image-thumbnail').forEach((button) => {
+          button.classList.toggle('is-active', button === thumbnail);
+        });
+      });
+      thumbnails.appendChild(thumbnail);
+    });
+  }
   const info = document.createElement('div');
   info.className = 'product-info';
   const title = document.createElement('h2');
@@ -137,7 +166,9 @@ function makeProductCard(product) {
   button.addEventListener('click', () => changeQuantity(product.id, 1));
   buyRow.append(price, button);
   info.appendChild(buyRow);
-  card.append(imageWrap, info);
+  card.append(imageWrap);
+  if (thumbnails) card.appendChild(thumbnails);
+  card.appendChild(info);
   return card;
 }
 

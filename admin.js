@@ -4,6 +4,7 @@ const WAITLIST_SETTINGS_ENDPOINT = '/api/admin-settings';
 const WAITLIST_SIGNUPS_ENDPOINT = '/api/admin-signups';
 const REVIEWS_ENDPOINT = '/api/admin-reviews';
 const STORE_ENDPOINT = '/api/admin-store';
+const PRODUCT_IMAGES_ENDPOINT = '/api/admin-product-images';
 const RATING_STARS = { 5: '★★★★★', 4: '★★★★☆', 3: '★★★☆☆', 2: '★★☆☆☆', 1: '★☆☆☆☆' };
 const FULFILLMENT_LABELS = {
   pending: 'Awaiting payment',
@@ -34,6 +35,10 @@ let earlySignupCount = 0;
 let storeSettings = { currency: 'NGN', shippingFeeMinor: 0 };
 let products = [];
 let orders = [];
+let editingProduct = null;
+let editingLegacyImageUrl = '';
+let pendingImageFiles = [];
+let pendingImageUrls = new Map();
 
 function showMessage(element, message, isError) {
   element.textContent = message;
@@ -119,12 +124,143 @@ async function loadWaitlist() {
 }
 
 function resetProductForm() {
+  pendingImageUrls.forEach((url) => URL.revokeObjectURL(url));
+  pendingImageUrls = new Map();
   productForm.reset();
   document.getElementById('productId').value = '';
   document.getElementById('productFormTitle').textContent = 'Add a perfume';
   document.getElementById('saveProductButton').textContent = 'Save product';
   document.getElementById('cancelProductEdit').hidden = true;
+  editingProduct = null;
+  editingLegacyImageUrl = '';
+  pendingImageFiles = [];
+  renderProductImagePreview();
   showMessage(productMessage, '', false);
+}
+
+function renderProductImagePreview() {
+  const preview = document.getElementById('productImagePreview');
+  preview.replaceChildren();
+  const existingImages = editingProduct && Array.isArray(editingProduct.images) ? editingProduct.images : [];
+  const renderImage = (url, label, onRemove) => {
+    const item = document.createElement('div');
+    item.className = 'product-image-item';
+    const image = document.createElement('img');
+    image.src = url;
+    image.alt = label;
+    item.appendChild(image);
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = '×';
+    remove.setAttribute('aria-label', `Remove ${label}`);
+    remove.addEventListener('click', onRemove);
+    item.appendChild(remove);
+    preview.appendChild(item);
+  };
+  existingImages.forEach((image) => {
+    renderImage(image.url, image.fileName || 'product photo', () => removeProductImage(image.id));
+  });
+  if (editingLegacyImageUrl) {
+    renderImage(editingLegacyImageUrl, 'legacy product photo', () => {
+      editingLegacyImageUrl = '';
+      renderProductImagePreview();
+    });
+  }
+  pendingImageFiles.forEach((file) => {
+    renderImage(pendingImageUrls.get(file), file.name, () => {
+      pendingImageFiles = pendingImageFiles.filter((pendingFile) => pendingFile !== file);
+      URL.revokeObjectURL(pendingImageUrls.get(file));
+      pendingImageUrls.delete(file);
+      renderProductImagePreview();
+    });
+  });
+}
+
+async function removeProductImage(id) {
+  if (!confirm('Remove this product photo?')) return;
+  try {
+    await adminRequest(PRODUCT_IMAGES_ENDPOINT, {
+      method: 'DELETE',
+      body: JSON.stringify({ id }),
+    });
+    await loadStore();
+  } catch (error) {
+    showMessage(productMessage, error.message, true);
+  }
+}
+
+function editProduct(product) {
+  pendingImageUrls.forEach((url) => URL.revokeObjectURL(url));
+  pendingImageUrls = new Map();
+  editingProduct = product;
+  editingLegacyImageUrl = product.imageUrl && !(product.images || []).some((image) => image.url === product.imageUrl)
+    ? product.imageUrl
+    : '';
+  pendingImageFiles = [];
+  document.getElementById('productImages').value = '';
+  document.getElementById('productId').value = product.id;
+  document.getElementById('productName').value = product.name;
+  document.getElementById('productSize').value = product.size;
+  document.getElementById('productPrice').value = (product.priceMinor / 100).toFixed(2);
+  document.getElementById('productDescription').value = product.description;
+  document.getElementById('productActive').checked = product.active;
+  document.getElementById('confirmProductReal').checked = !product.isDemo;
+  document.getElementById('productFormTitle').textContent = `Edit ${product.name}`;
+  document.getElementById('saveProductButton').textContent = 'Update product';
+  document.getElementById('cancelProductEdit').hidden = false;
+  renderProductImagePreview();
+  productForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+async function compressProductImage(file) {
+  if (file.size > 20000000) throw new Error(`${file.name} is over 20 MB. Choose a smaller image.`);
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    throw new Error(`Could not read ${file.name}. Choose a valid JPEG, PNG, or WebP image.`);
+  }
+  try {
+    if (bitmap.width * bitmap.height > 40000000) {
+      throw new Error(`${file.name} has too many pixels to process safely.`);
+    }
+    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Your browser could not prepare the selected image.');
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    for (const quality of [0.84, 0.72, 0.6, 0.48]) {
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+      if (blob && blob.size <= 1400000) return blob;
+    }
+    throw new Error(`${file.name} could not be compressed below 1.4 MB. Choose a smaller image.`);
+  } finally {
+    bitmap.close();
+  }
+}
+
+async function imageBlobToBase64(blob) {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  let binary = '';
+  for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+  }
+  return btoa(binary);
+}
+
+async function uploadProductImage(productId, file) {
+  const blob = await compressProductImage(file);
+  await adminRequest(PRODUCT_IMAGES_ENDPOINT, {
+    method: 'POST',
+    body: JSON.stringify({
+      productId,
+      fileName: file.name,
+      mimeType: 'image/jpeg',
+      imageBase64: await imageBlobToBase64(blob),
+    }),
+  });
 }
 
 function renderProducts() {
@@ -181,21 +317,6 @@ function renderProducts() {
     adminProducts.appendChild(card);
   });
   document.getElementById('overviewProducts').textContent = String(products.filter((product) => product.active).length);
-}
-
-function editProduct(product) {
-  document.getElementById('productId').value = product.id;
-  document.getElementById('productName').value = product.name;
-  document.getElementById('productSize').value = product.size;
-  document.getElementById('productPrice').value = (product.priceMinor / 100).toFixed(2);
-  document.getElementById('productDescription').value = product.description;
-  document.getElementById('productImage').value = product.imageUrl;
-  document.getElementById('productActive').checked = product.active;
-  document.getElementById('confirmProductReal').checked = !product.isDemo;
-  document.getElementById('productFormTitle').textContent = `Edit ${product.name}`;
-  document.getElementById('saveProductButton').textContent = 'Update product';
-  document.getElementById('cancelProductEdit').hidden = false;
-  productForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 async function deleteProduct(product, button) {
@@ -277,6 +398,10 @@ async function loadStore() {
   const data = await adminRequest(STORE_ENDPOINT, { method: 'GET' });
   storeSettings = data.settings;
   products = data.products;
+  if (editingProduct) {
+    editingProduct = products.find((product) => product.id === editingProduct.id) || null;
+    renderProductImagePreview();
+  }
   orders = data.orders;
   document.getElementById('storeCurrency').value = storeSettings.currency;
   document.getElementById('shippingFee').value = (storeSettings.shippingFeeMinor / 100).toFixed(2);
@@ -401,6 +526,11 @@ productForm.addEventListener('submit', async (event) => {
   if (!productForm.reportValidity()) return;
   const id = document.getElementById('productId').value;
   const button = document.getElementById('saveProductButton');
+  const uploadedImages = editingProduct && Array.isArray(editingProduct.images) ? editingProduct.images.length : 0;
+  if (uploadedImages + pendingImageFiles.length > 10) {
+    showMessage(productMessage, 'A product can have up to 10 uploaded photos.', true);
+    return;
+  }
   button.disabled = true;
   showMessage(productMessage, '', false);
   const body = {
@@ -410,23 +540,89 @@ productForm.addEventListener('submit', async (event) => {
     size: document.getElementById('productSize').value,
     price: Number(document.getElementById('productPrice').value),
     description: document.getElementById('productDescription').value,
-    imageUrl: document.getElementById('productImage').value,
+    imageUrl: editingLegacyImageUrl,
     active: document.getElementById('productActive').checked,
     confirmRealProduct: document.getElementById('confirmProductReal').checked,
   };
   try {
-    await adminRequest(STORE_ENDPOINT, {
+    const saved = await adminRequest(STORE_ENDPOINT, {
       method: id ? 'PUT' : 'POST',
       body: JSON.stringify(body),
     });
+    const productId = id || saved.product.id;
+    document.getElementById('productId').value = productId;
+    if (!editingProduct) {
+      editingProduct = { ...saved.product, images: [] };
+      document.getElementById('productFormTitle').textContent = `Edit ${saved.product.name}`;
+      document.getElementById('saveProductButton').textContent = 'Update product';
+      document.getElementById('cancelProductEdit').hidden = false;
+    }
+    editingLegacyImageUrl = body.imageUrl;
+    const imagesToUpload = pendingImageFiles.slice();
+    let uploadError = null;
+    let uploadedCount = 0;
+    for (const file of imagesToUpload) {
+      try {
+        await uploadProductImage(productId, file);
+        uploadedCount += 1;
+        pendingImageFiles = pendingImageFiles.filter((pendingFile) => pendingFile !== file);
+        URL.revokeObjectURL(pendingImageUrls.get(file));
+        pendingImageUrls.delete(file);
+        renderProductImagePreview();
+      } catch (error) {
+        uploadError = error;
+        break;
+      }
+    }
+    try {
+      await loadStore();
+    } catch (error) {
+      if (uploadError) {
+        showMessage(productMessage, `Product saved, but image upload stopped: ${uploadError.message} Store refresh also failed: ${error.message}`, true);
+        return;
+      }
+      throw error;
+    }
+    if (uploadError) {
+      showMessage(
+        productMessage,
+        `Product saved. Uploaded ${uploadedCount} of ${imagesToUpload.length} new photos. ${uploadError.message} The remaining selected photos are ready to retry.`,
+        true,
+      );
+      return;
+    }
     resetProductForm();
-    await loadStore();
     showMessage(productMessage, id ? 'Product updated.' : 'Product added.', false);
   } catch (error) {
     showMessage(productMessage, error.message, true);
   } finally {
     button.disabled = false;
   }
+});
+
+document.getElementById('productImages').addEventListener('change', (event) => {
+  const input = event.currentTarget;
+  const chosenFiles = Array.from(input.files || []);
+  const existingCount = editingProduct && Array.isArray(editingProduct.images) ? editingProduct.images.length : 0;
+  const currentlySelected = pendingImageFiles.length;
+  if (existingCount + currentlySelected + chosenFiles.length > 10) {
+    input.value = '';
+    showMessage(productMessage, 'A product can have up to 10 uploaded photos.', true);
+    return;
+  }
+  const tooLarge = chosenFiles.find((file) => file.size > 20000000);
+  if (tooLarge) {
+    input.value = '';
+    showMessage(productMessage, `${tooLarge.name} is over 20 MB. Choose a smaller image.`, true);
+    return;
+  }
+  chosenFiles.forEach((file) => {
+    pendingImageFiles.push(file);
+    pendingImageUrls.set(file, URL.createObjectURL(file));
+  });
+  input.value = '';
+  renderProductImagePreview();
+  showMessage(productMessage, '', false);
 });
 
 document.getElementById('cancelProductEdit').addEventListener('click', resetProductForm);

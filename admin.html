@@ -88,7 +88,8 @@
               <label>Size / volume<input id="productSize" maxlength="40" placeholder="50 ml"></label>
               <label>Price<input id="productPrice" type="number" min="0.01" step="0.01" required placeholder="0.00"></label>
               <label class="form-wide">Description<textarea id="productDescription" rows="3" maxlength="2000" placeholder="Describe the notes, character, and feeling of this fragrance."></textarea></label>
-              <label class="form-wide">Product image URL or site path<input id="productImage" maxlength="1000" placeholder="/assets/images/perfume.webp"></label>
+              <label class="form-wide">Product photos<input id="productImages" type="file" accept="image/jpeg,image/png,image/webp" multiple><span class="form-help">Choose up to 10 JPEG, PNG, or WebP photos. Images are resized before upload.</span></label>
+              <div id="productImagePreview" class="product-image-preview form-wide" aria-live="polite"></div>
               <label class="toggle-field"><input id="productActive" type="checkbox"> Publish this product in the shop</label>
               <label class="toggle-field form-wide"><input id="confirmProductReal" type="checkbox"> I confirm this is a real product and its price is accurate</label>
               <div class="form-actions form-wide">

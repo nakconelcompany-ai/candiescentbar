@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { createAdminSession, enforceAdminLoginRateLimit, requireAdmin } from './auth.js';
 import { getSql } from './database.js';
-import { ApiError, jsonResponse } from './http.js';
+import { ApiError, binaryResponse, jsonResponse } from './http.js';
 
 function methodNotAllowed(allowed) {
   return jsonResponse(405, { error: `Use ${allowed}.` });
@@ -38,6 +38,13 @@ export async function publicSettingsRoute({ method }) {
 
 const STORE_CURRENCIES = new Set(['NGN', 'GHS', 'ZAR', 'KES', 'USD']);
 const FULFILLMENT_STATUSES = new Set(['pending', 'processing', 'shipped', 'completed', 'cancelled']);
+const UUID_PATTERN = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+
+function readImageBytes(value) {
+  if (Buffer.isBuffer(value) || value instanceof Uint8Array) return Buffer.from(value);
+  if (typeof value === 'string' && value.startsWith('\\x')) return Buffer.from(value.slice(2), 'hex');
+  throw new ApiError(503, 'Stored product image could not be read.');
+}
 
 function mapProduct(row) {
   return {
@@ -46,11 +53,29 @@ function mapProduct(row) {
     description: row.description,
     size: row.size_label,
     imageUrl: row.image_url,
+    images: [],
     priceMinor: Number(row.price_minor),
     active: row.is_active,
     isDemo: row.is_demo,
     createdAt: row.created_at,
   };
+}
+
+function attachProductImages(products, imageRows) {
+  const imagesByProduct = new Map();
+  for (const row of imageRows) {
+    const productId = String(row.product_id);
+    if (!imagesByProduct.has(productId)) imagesByProduct.set(productId, []);
+    imagesByProduct.get(productId).push({
+      id: row.id,
+      fileName: row.file_name,
+      url: `/api/product-image?id=${encodeURIComponent(row.id)}`,
+    });
+  }
+  return products.map((product) => {
+    const images = imagesByProduct.get(product.id) || [];
+    return { ...product, images };
+  });
 }
 
 function readStoreSettings(row) {
@@ -96,21 +121,99 @@ function validateProduct(body) {
 export async function publicStoreRoute({ method }) {
   if (method !== 'GET') return methodNotAllowed('GET');
   const sql = getSql();
-  const settingsRows = await sql`
+  const [settingsRows, productRows, imageRows] = await Promise.all([sql`
     SELECT currency, shipping_fee_minor, shipping_regions, shipping_note
     FROM store_settings
     WHERE id = 1
-  `;
-  const productRows = await sql`
+  `, sql`
     SELECT id, name, description, size_label, image_url, price_minor, is_active, is_demo, created_at
     FROM store_products
     WHERE is_active = true
     ORDER BY created_at DESC, id DESC
-  `;
+  `, sql`
+    SELECT images.id, images.product_id, images.file_name
+    FROM store_product_images AS images
+    JOIN store_products AS products ON products.id = images.product_id
+    WHERE products.is_active = true
+    ORDER BY images.sort_order, images.created_at, images.id
+  `]);
   return jsonResponse(200, {
     settings: readStoreSettings(settingsRows[0]),
-    products: productRows.map(mapProduct),
+    products: attachProductImages(productRows.map(mapProduct), imageRows),
   });
+}
+
+export async function productImageRoute({ method, query }) {
+  if (method !== 'GET') return methodNotAllowed('GET');
+  const id = typeof query.id === 'string' ? query.id : '';
+  if (!UUID_PATTERN.test(id)) throw new ApiError(400, 'Invalid product image ID.');
+  const sql = getSql();
+  const rows = await sql`
+    SELECT images.image_data, images.mime_type
+    FROM store_product_images AS images
+    WHERE images.id = ${id}
+  `;
+  if (!rows.length) throw new ApiError(404, 'Product image not found.');
+  return binaryResponse(200, readImageBytes(rows[0].image_data), rows[0].mime_type);
+}
+
+export async function adminProductImagesRoute({ method, body, headers }) {
+  requireAdmin(headers);
+  const sql = getSql();
+
+  if (method === 'POST') {
+    const productId = typeof body.productId === 'string' ? body.productId : '';
+    const fileName = typeof body.fileName === 'string' ? body.fileName.trim() : '';
+    const mimeType = typeof body.mimeType === 'string' ? body.mimeType : '';
+    const imageBase64 = typeof body.imageBase64 === 'string' ? body.imageBase64 : '';
+    if (!/^[1-9]\d{0,18}$/.test(productId)) throw new ApiError(400, 'Invalid product ID.');
+    if (!fileName || fileName.length > 180) throw new ApiError(400, 'Image filename must be 1 to 180 characters.');
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(mimeType)) {
+      throw new ApiError(400, 'Upload a JPEG, PNG, or WebP image.');
+    }
+    if (!imageBase64 || imageBase64.length > 1900000 || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(imageBase64)) {
+      throw new ApiError(400, 'Image data is invalid or too large. Choose a smaller image.');
+    }
+    const imageData = Buffer.from(imageBase64, 'base64');
+    if (imageData.length > 1400000 || imageData.toString('base64') !== imageBase64) {
+      throw new ApiError(400, 'Image must be 1.4 MB or smaller after compression.');
+    }
+    const isJpeg = mimeType === 'image/jpeg' && imageData[0] === 0xff && imageData[1] === 0xd8 && imageData[2] === 0xff;
+    const isPng = mimeType === 'image/png' && imageData.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    const isWebp = mimeType === 'image/webp'
+      && imageData.toString('ascii', 0, 4) === 'RIFF'
+      && imageData.toString('ascii', 8, 12) === 'WEBP';
+    if (!isJpeg && !isPng && !isWebp) throw new ApiError(400, 'Image contents do not match the selected file type.');
+
+    const productRows = await sql`SELECT id FROM store_products WHERE id = ${productId}`;
+    if (!productRows.length) throw new ApiError(404, 'Product not found.');
+    const countRows = await sql`
+      SELECT count(*) AS total FROM store_product_images WHERE product_id = ${productId}
+    `;
+    const imageCount = Number(countRows[0].total);
+    if (imageCount >= 10) throw new ApiError(400, 'A product can have up to 10 images.');
+    const rows = await sql`
+      INSERT INTO store_product_images (product_id, file_name, mime_type, image_data, sort_order)
+      VALUES (${productId}, ${fileName}, ${mimeType}, decode(${imageBase64}, 'base64'), ${imageCount})
+      RETURNING id, file_name
+    `;
+    return jsonResponse(201, {
+      image: {
+        id: rows[0].id,
+        fileName: rows[0].file_name,
+        url: `/api/product-image?id=${encodeURIComponent(rows[0].id)}`,
+      },
+    });
+  }
+
+  if (method === 'DELETE') {
+    const id = typeof body.id === 'string' ? body.id : '';
+    if (!UUID_PATTERN.test(id)) throw new ApiError(400, 'Invalid product image ID.');
+    const rows = await sql`DELETE FROM store_product_images WHERE id = ${id} RETURNING id`;
+    if (!rows.length) throw new ApiError(404, 'Product image not found.');
+    return jsonResponse(200, { deleted: rows[0].id });
+  }
+  return methodNotAllowed('POST or DELETE');
 }
 
 export async function adminStoreRoute({ method, body, headers }) {
@@ -118,11 +221,16 @@ export async function adminStoreRoute({ method, body, headers }) {
   const sql = getSql();
 
   if (method === 'GET') {
-    const [settingsRows, productRows, orderRows] = await Promise.all([
+    const [settingsRows, productRows, imageRows, orderRows] = await Promise.all([
       sql`SELECT currency, shipping_fee_minor, shipping_regions, shipping_note FROM store_settings WHERE id = 1`,
       sql`
         SELECT id, name, description, size_label, image_url, price_minor, is_active, is_demo, created_at
         FROM store_products ORDER BY created_at DESC, id DESC
+      `,
+      sql`
+        SELECT images.id, images.product_id, images.file_name
+        FROM store_product_images AS images
+        ORDER BY images.sort_order, images.created_at, images.id
       `,
       sql`
         SELECT id, reference, customer_name, customer_email, customer_phone, shipping_address,
@@ -133,7 +241,7 @@ export async function adminStoreRoute({ method, body, headers }) {
     ]);
     return jsonResponse(200, {
       settings: readStoreSettings(settingsRows[0]),
-      products: productRows.map(mapProduct),
+      products: attachProductImages(productRows.map(mapProduct), imageRows),
       orders: orderRows.map((row) => ({
         id: String(row.id),
         reference: row.reference,

@@ -4,7 +4,7 @@
 
 The site includes a perfume storefront, Paystack-hosted checkout, a standalone booking page, the launch waitlist, and one authenticated admin dashboard. Neon Postgres stores products, shipping configuration, orders, waitlist entries, and waitlist settings.
 
-1. In the Neon SQL Editor for the database used by your host, run the latest [`database/schema.sql`](./database/schema.sql). It is safe to run on an existing setup: it keeps existing waitlist data and creates the shop tables/settings.
+1. In the Neon SQL Editor for the database used by your host, run the latest [`database/schema.sql`](./database/schema.sql). It is safe to run on an existing setup: it keeps existing waitlist data and creates the shop tables/settings, including product image storage.
 2. Set these environment variables for the deployed site in Vercel or Netlify:
    - `DATABASE_URL`: the Neon connection string. Keep it private.
    - `ADMIN_PASSWORD`: a new, unique admin password of at least 16 characters.
@@ -15,6 +15,8 @@ The site includes a perfume storefront, Paystack-hosted checkout, a standalone b
 4. Sign in at `/admin.html`. The SQL setup seeds three clearly marked preview perfumes so the shop has example products; they cannot be purchased until edited. Replace their names, descriptions, prices, sizes, and images in **Products**, or add your own. Publish products when ready. Set the store currency and shipping fee/destinations/notes in **Store settings**.
 5. The checkout callback is generated from `SITE_URL`. Verify your Paystack merchant account supports the selected currency. Complete test transactions before switching to a live secret key.
 6. Customers can browse `/shop.html` and submit orders for Paystack-hosted checkout. Payment is confirmed against Paystack on return before the order is marked paid. Manage paid order fulfillment in the admin dashboard.
+
+Products accept up to 10 JPEG, PNG, or WebP photos. Photos are resized to a maximum 1600-pixel edge and compressed to 1.4 MB or less before being stored in Neon. Uploaded photos use Neon database storage, so account for their size in your database quota.
 
 Keep the Paystack secret and Neon connection string private. To enable payments, the merchant must provide and configure their own Paystack account credentials. Do not paste credentials into chat or commit them.
 

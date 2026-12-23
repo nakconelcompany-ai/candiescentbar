@@ -39,7 +39,7 @@ export function createVercelHandler(route) {
     });
     response.statusCode = result.status;
     for (const [name, value] of Object.entries(result.headers)) response.setHeader(name, value);
-    response.end(JSON.stringify(result.body));
+    response.end(Buffer.isBuffer(result.body) ? result.body : JSON.stringify(result.body));
   };
 }
 
@@ -54,10 +54,12 @@ export function createNetlifyHandler(route) {
       headers: event.headers || {},
       query: event.queryStringParameters || {},
     });
+    const isBinary = Buffer.isBuffer(result.body);
     return {
       statusCode: result.status,
       headers: result.headers,
-      body: JSON.stringify(result.body),
+      body: isBinary ? result.body.toString('base64') : JSON.stringify(result.body),
+      ...(isBinary ? { isBase64Encoded: true } : {}),
     };
   };
 }

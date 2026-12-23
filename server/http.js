@@ -15,3 +15,16 @@ export function jsonResponse(status, body) {
     },
   };
 }
+
+export function binaryResponse(status, body, contentType, headers = {}) {
+  return {
+    status,
+    body,
+    headers: {
+      'Cache-Control': 'public, max-age=31536000, immutable',
+      'Content-Type': contentType,
+      'X-Content-Type-Options': 'nosniff',
+      ...headers,
+    },
+  };
+}
