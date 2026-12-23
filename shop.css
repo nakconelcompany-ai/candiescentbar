@@ -26,9 +26,8 @@
 .home-shop-action{text-align:center;margin-top:2rem;}
 .home-product-card .product-image-wrap{height:260px;}
 .home-product-card .product-info{padding:1rem;}
-.header-cart{position:fixed;right:24px;bottom:24px;z-index:110;display:grid;place-items:center;width:68px;height:68px;border:1px solid rgba(200,164,106,.45);border-radius:50%;background:rgba(255,255,255,.97);box-shadow:0 8px 28px rgba(31,31,31,.2);cursor:grab;touch-action:none;user-select:none;transition:box-shadow .2s ease,transform .2s ease;}
+.header-cart{position:fixed;right:24px;bottom:24px;z-index:110;display:grid;place-items:center;width:68px;height:68px;border:1px solid rgba(200,164,106,.45);border-radius:50%;background:rgba(255,255,255,.97);box-shadow:0 8px 28px rgba(31,31,31,.2);cursor:pointer;touch-action:manipulation;user-select:none;transition:box-shadow .2s ease,transform .2s ease;}
 .header-cart:hover{box-shadow:0 12px 32px rgba(31,31,31,.25);transform:translateY(-2px);}
-.header-cart.is-dragging{cursor:grabbing;transition:none;transform:none;box-shadow:0 14px 36px rgba(31,31,31,.3);}
 .header-cart svg{width:34px;height:34px;fill:none;stroke:#25232a;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;}
 .header-cart svg circle{fill:var(--gold);stroke:var(--gold-dark);}
 .cart-badge{position:absolute;top:0;right:0;display:grid;place-items:center;min-width:23px;height:23px;padding:0 5px;border:2px solid #fff;border-radius:20px;background:#a8322a;color:#fff;font-size:.7rem;font-weight:700;line-height:1;pointer-events:none;}

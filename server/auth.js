@@ -8,7 +8,10 @@ function getAuthConfig() {
   const password = process.env.ADMIN_PASSWORD;
   const secret = process.env.ADMIN_SESSION_SECRET;
   if (!password || password.length < 16 || !secret || secret.length < 32) {
-    throw new ApiError(503, 'Admin authentication is not configured.');
+    throw new ApiError(
+      503,
+      'Admin login needs ADMIN_PASSWORD (at least 16 characters) and ADMIN_SESSION_SECRET (at least 32 characters) configured in Vercel.',
+    );
   }
   return { password, secret };
 }

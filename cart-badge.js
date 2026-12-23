@@ -1,78 +1,5 @@
 const CART_BADGE_STORAGE_KEY = 'candieScentBarCart';
 
-function keepCartInViewport(button, left, top) {
-  const margin = 8;
-  const maxLeft = Math.max(margin, window.innerWidth - button.offsetWidth - margin);
-  const maxTop = Math.max(margin, window.innerHeight - button.offsetHeight - margin);
-  button.style.left = `${Math.min(Math.max(margin, left), maxLeft)}px`;
-  button.style.top = `${Math.min(Math.max(margin, top), maxTop)}px`;
-  button.style.right = 'auto';
-  button.style.bottom = 'auto';
-}
-
-function enableCartDragging(button) {
-  button.title = 'Drag to move. Click to preview your shopping bag.';
-  let pointerStart = null;
-  let dragStarted = false;
-  let suppressClick = false;
-  let suppressClickTimer = null;
-
-  button.addEventListener('pointerdown', (event) => {
-    if (event.button !== 0) return;
-    const rect = button.getBoundingClientRect();
-    pointerStart = { x: event.clientX, y: event.clientY, left: rect.left, top: rect.top };
-    dragStarted = false;
-    button.setPointerCapture(event.pointerId);
-  });
-
-  button.addEventListener('pointermove', (event) => {
-    if (!pointerStart) return;
-    const deltaX = event.clientX - pointerStart.x;
-    const deltaY = event.clientY - pointerStart.y;
-    if (!dragStarted && Math.hypot(deltaX, deltaY) < 6) return;
-    dragStarted = true;
-    button.classList.add('is-dragging');
-    keepCartInViewport(button, pointerStart.left + deltaX, pointerStart.top + deltaY);
-    event.preventDefault();
-  });
-
-  function finishDrag() {
-    if (!pointerStart) return;
-    if (dragStarted) {
-      suppressClick = true;
-      clearTimeout(suppressClickTimer);
-      suppressClickTimer = setTimeout(() => { suppressClick = false; }, 500);
-    }
-    pointerStart = null;
-    dragStarted = false;
-    button.classList.remove('is-dragging');
-  }
-
-  button.addEventListener('pointerup', finishDrag);
-  button.addEventListener('pointercancel', finishDrag);
-  button.addEventListener('click', (event) => {
-    if (!suppressClick) return;
-    event.preventDefault();
-    event.stopPropagation();
-    suppressClick = false;
-    clearTimeout(suppressClickTimer);
-  });
-
-  button.addEventListener('keydown', (event) => {
-    const directions = {
-      ArrowLeft: [-20, 0],
-      ArrowRight: [20, 0],
-      ArrowUp: [0, -20],
-      ArrowDown: [0, 20],
-    };
-    const direction = directions[event.key];
-    if (!direction) return;
-    event.preventDefault();
-    const rect = button.getBoundingClientRect();
-    keepCartInViewport(button, rect.left + direction[0], rect.top + direction[1]);
-  });
-}
-
 function readCart() {
   try {
     const items = JSON.parse(localStorage.getItem(CART_BADGE_STORAGE_KEY) || '[]');
@@ -284,10 +211,6 @@ function updateCartBadge() {
   const badge = document.getElementById('headerCartCount');
   const button = document.getElementById('headerCartButton');
   if (!badge || !button) return;
-  if (!button.dataset.dragEnabled) {
-    button.dataset.dragEnabled = 'true';
-    enableCartDragging(button);
-  }
 
   const count = readCart().reduce((total, item) => {
     const quantity = Number(item && item.quantity);
