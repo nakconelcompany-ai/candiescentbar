@@ -55,6 +55,7 @@ function mapProduct(row) {
     imageUrl: row.image_url,
     images: [],
     priceMinor: Number(row.price_minor),
+    stockQuantity: Number(row.stock_quantity),
     active: row.is_active,
     isDemo: row.is_demo,
     createdAt: row.created_at,
@@ -97,6 +98,7 @@ function validateProduct(body) {
   const imageUrl = typeof body.imageUrl === 'string' ? body.imageUrl.trim() : '';
   const price = Number(body.price);
   const priceMinor = Math.round(price * 100);
+  const stockQuantity = Number(body.stockQuantity);
   if (!name || name.length > 120) throw new ApiError(400, 'Product name must be 1 to 120 characters.');
   if (description.length > 2000) throw new ApiError(400, 'Product description must be under 2000 characters.');
   if (size.length > 40) throw new ApiError(400, 'Product size must be under 40 characters.');
@@ -110,12 +112,24 @@ function validateProduct(body) {
   if (!Number.isFinite(price) || price <= 0 || priceMinor > 100000000) {
     throw new ApiError(400, 'Enter a valid product price greater than zero.');
   }
+  if (!Number.isInteger(stockQuantity) || stockQuantity < 0 || stockQuantity > 1000000) {
+    throw new ApiError(400, 'Enter a whole stock quantity between 0 and 1,000,000.');
+  }
   if (typeof body.active !== 'boolean') throw new ApiError(400, 'Choose whether the product is published.');
   const confirmedRealProduct = body.confirmRealProduct === true;
   if (body.active && !confirmedRealProduct) {
     throw new ApiError(400, 'Confirm the product details and price are accurate before publishing.');
   }
-  return { name, description, size, imageUrl, priceMinor, active: body.active, confirmedRealProduct };
+  return {
+    name,
+    description,
+    size,
+    imageUrl,
+    priceMinor,
+    stockQuantity,
+    active: body.active,
+    confirmedRealProduct,
+  };
 }
 
 export async function publicStoreRoute({ method }) {
@@ -126,7 +140,8 @@ export async function publicStoreRoute({ method }) {
     FROM store_settings
     WHERE id = 1
   `, sql`
-    SELECT id, name, description, size_label, image_url, price_minor, is_active, is_demo, created_at
+    SELECT id, name, description, size_label, image_url, price_minor, stock_quantity,
+      is_active, is_demo, created_at
     FROM store_products
     WHERE is_active = true
     ORDER BY created_at DESC, id DESC
@@ -224,7 +239,8 @@ export async function adminStoreRoute({ method, body, headers }) {
     const [settingsRows, productRows, imageRows, orderRows] = await Promise.all([
       sql`SELECT currency, shipping_fee_minor, shipping_regions, shipping_note FROM store_settings WHERE id = 1`,
       sql`
-        SELECT id, name, description, size_label, image_url, price_minor, is_active, is_demo, created_at
+        SELECT id, name, description, size_label, image_url, price_minor, stock_quantity,
+          is_active, is_demo, created_at
         FROM store_products ORDER BY created_at DESC, id DESC
       `,
       sql`
@@ -294,9 +310,15 @@ export async function adminStoreRoute({ method, body, headers }) {
   if (body.resource === 'product' && method === 'POST') {
     const product = validateProduct(body);
     const rows = await sql`
-      INSERT INTO store_products (name, description, size_label, image_url, price_minor, is_active)
-      VALUES (${product.name}, ${product.description}, ${product.size}, ${product.imageUrl}, ${product.priceMinor}, ${product.active})
-      RETURNING id, name, description, size_label, image_url, price_minor, is_active, is_demo, created_at
+      INSERT INTO store_products (
+        name, description, size_label, image_url, price_minor, stock_quantity, is_active
+      )
+      VALUES (
+        ${product.name}, ${product.description}, ${product.size}, ${product.imageUrl},
+        ${product.priceMinor}, ${product.stockQuantity}, ${product.active}
+      )
+      RETURNING id, name, description, size_label, image_url, price_minor, stock_quantity,
+        is_active, is_demo, created_at
     `;
     return jsonResponse(201, { product: mapProduct(rows[0]) });
   }
@@ -315,11 +337,13 @@ export async function adminStoreRoute({ method, body, headers }) {
           size_label = ${product.size},
           image_url = ${product.imageUrl},
           price_minor = ${product.priceMinor},
+          stock_quantity = ${product.stockQuantity},
           is_active = ${product.active},
           is_demo = ${isDemo},
           updated_at = now()
       WHERE id = ${id}
-      RETURNING id, name, description, size_label, image_url, price_minor, is_active, is_demo, created_at
+      RETURNING id, name, description, size_label, image_url, price_minor, stock_quantity,
+        is_active, is_demo, created_at
     `;
     if (!rows.length) throw new ApiError(404, 'Product not found.');
     return jsonResponse(200, { product: mapProduct(rows[0]) });
@@ -400,7 +424,7 @@ export async function paystackCheckoutRoute({ method, body }) {
   const [settingsRows, productRows] = await Promise.all([
     sql`SELECT currency, shipping_fee_minor, shipping_regions, shipping_note FROM store_settings WHERE id = 1`,
     sql`
-      SELECT id, name, description, size_label, price_minor, is_demo
+      SELECT id, name, description, size_label, price_minor, stock_quantity, is_demo
       FROM store_products WHERE is_active = true ORDER BY id
     `,
   ]);
@@ -418,6 +442,15 @@ export async function paystackCheckoutRoute({ method, body }) {
     const product = productsById.get(id);
     if (!product) throw new ApiError(400, 'A product in your cart is no longer available.');
     if (product.is_demo) throw new ApiError(400, 'This sample product is not available for purchase yet. The shop owner must update it in Admin first.');
+    const stockQuantity = Number(product.stock_quantity);
+    if (quantity > stockQuantity) {
+      throw new ApiError(
+        400,
+        stockQuantity === 0
+          ? `${product.name} is sold out.`
+          : `Only ${stockQuantity} of ${product.name} remain in stock.`,
+      );
+    }
     return {
       productId: id,
       name: product.name,
@@ -494,13 +527,17 @@ export async function paystackVerifyRoute({ method, query }) {
 
   const sql = getSql();
   const orders = await sql`
-    SELECT id, total_minor, currency, payment_status
+    SELECT id, total_minor, currency, payment_status, fulfillment_status
     FROM store_orders WHERE reference = ${reference}
   `;
   if (!orders.length) throw new ApiError(404, 'Order not found.');
   const order = orders[0];
   if (order.payment_status === 'paid') {
-    return jsonResponse(200, { paid: true, reference });
+    return jsonResponse(200, {
+      paid: true,
+      reference,
+      stockAvailable: order.fulfillment_status !== 'cancelled',
+    });
   }
 
   let verificationResponse;
@@ -527,12 +564,72 @@ export async function paystackVerifyRoute({ method, query }) {
     return jsonResponse(200, { paid: false, reference });
   }
 
-  await sql`
-    UPDATE store_orders
-    SET payment_status = 'paid', fulfillment_status = 'processing', paid_at = now(), updated_at = now()
-    WHERE reference = ${reference} AND payment_status = 'pending'
+  const finalizedRows = await sql`
+    WITH pending_order AS MATERIALIZED (
+      SELECT id, items
+      FROM store_orders
+      WHERE reference = ${reference} AND payment_status = 'pending'
+      FOR UPDATE
+    ),
+    requested AS MATERIALIZED (
+      SELECT
+        (line.item ->> 'productId')::bigint AS product_id,
+        sum((line.item ->> 'quantity')::integer)::integer AS quantity
+      FROM pending_order
+      CROSS JOIN LATERAL jsonb_array_elements(pending_order.items) AS line(item)
+      GROUP BY (line.item ->> 'productId')::bigint
+    ),
+    locked_products AS MATERIALIZED (
+      SELECT products.id, products.stock_quantity, requested.quantity
+      FROM store_products AS products
+      JOIN requested ON requested.product_id = products.id
+      ORDER BY products.id
+      FOR UPDATE OF products
+    ),
+    inventory AS MATERIALIZED (
+      SELECT
+        count(*) = (SELECT count(*) FROM requested)
+          AND coalesce(bool_and(stock_quantity >= quantity), false) AS available
+      FROM locked_products
+    ),
+    decremented AS (
+      UPDATE store_products AS products
+      SET stock_quantity = products.stock_quantity - locked_products.quantity,
+          updated_at = now()
+      FROM locked_products, inventory
+      WHERE inventory.available AND products.id = locked_products.id
+      RETURNING products.id
+    ),
+    finalized AS (
+      UPDATE store_orders AS orders
+      SET payment_status = 'paid',
+          fulfillment_status = CASE WHEN inventory.available THEN 'processing' ELSE 'cancelled' END,
+          paid_at = now(),
+          updated_at = now()
+      FROM pending_order, inventory
+      WHERE orders.id = pending_order.id
+        AND (
+          NOT inventory.available
+          OR (SELECT count(*) FROM decremented) = (SELECT count(*) FROM requested)
+        )
+      RETURNING inventory.available AS stock_available
+    )
+    SELECT stock_available FROM finalized
   `;
-  return jsonResponse(200, { paid: true, reference });
+  if (!finalizedRows.length) {
+    const currentRows = await sql`
+      SELECT payment_status FROM store_orders WHERE reference = ${reference}
+    `;
+    if (currentRows[0] && currentRows[0].payment_status === 'paid') {
+      return jsonResponse(200, { paid: true, reference });
+    }
+    throw new ApiError(503, 'Payment was confirmed but the order could not be finalized. Contact the store with your payment reference.');
+  }
+  return jsonResponse(200, {
+    paid: true,
+    reference,
+    stockAvailable: finalizedRows[0].stock_available,
+  });
 }
 
 export async function signupRoute({ method, body }) {

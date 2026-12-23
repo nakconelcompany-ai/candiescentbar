@@ -203,6 +203,7 @@ function editProduct(product) {
   document.getElementById('productId').value = product.id;
   document.getElementById('productName').value = product.name;
   document.getElementById('productSize').value = product.size;
+  document.getElementById('productStock').value = String(product.stockQuantity);
   document.getElementById('productPrice').value = (product.priceMinor / 100).toFixed(2);
   document.getElementById('productDescription').value = product.description;
   document.getElementById('productActive').checked = product.active;
@@ -299,10 +300,14 @@ function renderProducts() {
     meta.className = 'product-admin-meta';
     const price = document.createElement('strong');
     price.textContent = `${formatPrice(product.priceMinor)}${product.size ? ` · ${product.size}` : ''}`;
+    const stock = document.createElement('span');
+    stock.className = 'product-stock-count';
+    stock.textContent = `Stock: ${product.stockQuantity}`;
     const status = document.createElement('span');
-    status.className = `product-status${product.isDemo ? ' is-demo' : product.active ? ' is-active' : ''}`;
-    status.textContent = product.isDemo ? 'DEMO · EDIT ME' : product.active ? 'Published' : 'Hidden';
-    meta.append(price, status);
+    const soldOut = product.active && product.stockQuantity === 0;
+    status.className = `product-status${product.isDemo ? ' is-demo' : soldOut ? ' is-sold-out' : product.active ? ' is-active' : ''}`;
+    status.textContent = product.isDemo ? 'DEMO · EDIT ME' : soldOut ? 'Sold out' : product.active ? 'Published' : 'Hidden';
+    meta.append(price, stock, status);
     const actions = document.createElement('div');
     actions.className = 'product-admin-actions';
     const edit = document.createElement('button');
@@ -548,6 +553,7 @@ productForm.addEventListener('submit', async (event) => {
     id,
     name: document.getElementById('productName').value,
     size: document.getElementById('productSize').value,
+    stockQuantity: Number(document.getElementById('productStock').value),
     price: Number(document.getElementById('productPrice').value),
     description: document.getElementById('productDescription').value,
     imageUrl: editingLegacyImageUrl,

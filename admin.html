@@ -77,7 +77,7 @@
 
         <section class="admin-view" id="view-products" hidden>
           <div class="section-heading page-section-heading">
-            <div><span class="eyebrow">Your collection</span><h2>Perfume products</h2><p>Add products, update prices, and choose what customers can see. Sample products are marked DEMO and cannot be purchased until you edit them.</p></div>
+            <div><span class="eyebrow">Your collection</span><h2>Perfume products</h2><p>Add products, update prices and stock, and choose what customers can see. Products with zero stock show as sold out. Sample products are marked DEMO and cannot be purchased until you edit them.</p></div>
             <a class="button button-secondary" href="shop.html" target="_blank" rel="noopener">Preview shop</a>
           </div>
           <div class="panel">
@@ -87,6 +87,7 @@
               <label>Product name<input id="productName" required maxlength="120" placeholder="Candie Signature"></label>
               <label>Size / volume<input id="productSize" maxlength="40" placeholder="50 ml"></label>
               <label>Price<input id="productPrice" type="number" min="0.01" step="0.01" required placeholder="0.00"></label>
+              <label>Stock quantity<input id="productStock" type="number" min="0" max="1000000" step="1" value="0" required><span class="form-help">Set how many units are available. Zero displays Sold out.</span></label>
               <label class="form-wide">Description<textarea id="productDescription" rows="3" maxlength="2000" placeholder="Describe the notes, character, and feeling of this fragrance."></textarea></label>
               <label class="form-wide">Product photos<input id="productImages" type="file" accept="image/jpeg,image/png,image/webp" multiple><span class="form-help">Choose up to 10 JPEG, PNG, or WebP photos. Images are resized before upload.</span></label>
               <div id="productImagePreview" class="product-image-preview form-wide" aria-live="polite"></div>

@@ -87,10 +87,11 @@ function formatCartPrice(minor, currency) {
   return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(Number(minor) / 100);
 }
 
-function setCartQuantity(productId, delta) {
+function setCartQuantity(productId, delta, stockQuantity) {
   const items = readCart();
   const item = items.find((entry) => entry.productId === productId);
   if (!item) return;
+  if (delta > 0 && item.quantity >= Math.min(10, stockQuantity)) return;
   item.quantity += delta;
   const updated = item.quantity < 1
     ? items.filter((entry) => entry !== item)
@@ -151,7 +152,12 @@ async function renderCartPopover() {
       const name = document.createElement('strong');
       name.textContent = entry.product.name;
       const variation = document.createElement('span');
-      variation.textContent = `${entry.product.size ? `${entry.product.size} · ` : ''}${formatCartPrice(entry.product.priceMinor, store.settings.currency)} each`;
+      const stockMessage = Number(entry.product.stockQuantity) <= 0
+        ? 'Sold out · '
+        : entry.quantity > Number(entry.product.stockQuantity)
+          ? `Only ${entry.product.stockQuantity} available · `
+          : '';
+      variation.textContent = `${stockMessage}${entry.product.size ? `${entry.product.size} · ` : ''}${formatCartPrice(entry.product.priceMinor, store.settings.currency)} each`;
       details.append(name, variation);
       const controls = document.createElement('div');
       controls.className = 'cart-popover-quantity';
@@ -159,15 +165,23 @@ async function renderCartPopover() {
       decrease.type = 'button';
       decrease.textContent = '−';
       decrease.setAttribute('aria-label', `Remove one ${entry.product.name}`);
-      decrease.addEventListener('click', () => setCartQuantity(String(entry.productId), -1));
+      decrease.addEventListener('click', () => setCartQuantity(
+        String(entry.productId),
+        -1,
+        Number(entry.product.stockQuantity),
+      ));
       const quantity = document.createElement('span');
       quantity.textContent = String(entry.quantity);
       const increase = document.createElement('button');
       increase.type = 'button';
       increase.textContent = '+';
-      increase.disabled = entry.quantity >= 10;
+      increase.disabled = entry.quantity >= Math.min(10, Number(entry.product.stockQuantity));
       increase.setAttribute('aria-label', `Add one ${entry.product.name}`);
-      increase.addEventListener('click', () => setCartQuantity(String(entry.productId), 1));
+      increase.addEventListener('click', () => setCartQuantity(
+        String(entry.productId),
+        1,
+        Number(entry.product.stockQuantity),
+      ));
       controls.append(decrease, quantity, increase);
       line.append(details, controls);
       itemsRegion.appendChild(line);

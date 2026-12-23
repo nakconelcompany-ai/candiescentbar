@@ -1,6 +1,29 @@
 const homeShopGrid = document.getElementById('homeShopGrid');
 const homeShopMessage = document.getElementById('homeShopMessage');
 
+function updateHomeProductButtons() {
+  let cart = [];
+  try {
+    const saved = JSON.parse(localStorage.getItem('candieScentBarCart') || '[]');
+    if (Array.isArray(saved)) cart = saved;
+  } catch (error) {
+    console.error('Could not read the shopping bag:', error);
+  }
+  homeShopGrid.querySelectorAll('.home-product-add').forEach((button) => {
+    const stockQuantity = Number(button.dataset.stockQuantity);
+    const entry = cart.find((item) => item.productId === button.dataset.productId);
+    const soldOut = stockQuantity <= 0;
+    const atLimit = entry && entry.quantity >= stockQuantity;
+    button.disabled = soldOut || Boolean(atLimit);
+    button.textContent = soldOut ? 'Sold out' : atLimit ? 'Stock limit reached' : 'Add to bag';
+  });
+}
+
+window.addEventListener('candie-cart-updated', updateHomeProductButtons);
+window.addEventListener('storage', (event) => {
+  if (event.key === 'candieScentBarCart') updateHomeProductButtons();
+});
+
 function homeFormatPrice(minor, currency) {
   return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(minor / 100);
 }
@@ -47,6 +70,13 @@ function createHomeProduct(product, currency) {
   price.className = 'product-price';
   price.textContent = homeFormatPrice(product.priceMinor, currency);
   info.appendChild(price);
+  const stockQuantity = Number(product.stockQuantity);
+  if (stockQuantity <= 0) {
+    const soldOut = document.createElement('span');
+    soldOut.className = 'product-sold-out home-product-sold-out';
+    soldOut.textContent = 'Sold out';
+    imageWrap.appendChild(soldOut);
+  }
   if (product.isDemo) {
     const note = document.createElement('p');
     note.className = 'product-demo-note';
@@ -56,8 +86,12 @@ function createHomeProduct(product, currency) {
   const addButton = document.createElement('button');
   addButton.type = 'button';
   addButton.className = 'btn btn-gold home-product-add';
-  addButton.textContent = 'Add to bag';
+  addButton.dataset.productId = product.id;
+  addButton.dataset.stockQuantity = String(stockQuantity);
+  addButton.textContent = stockQuantity <= 0 ? 'Sold out' : 'Add to bag';
+  addButton.disabled = stockQuantity <= 0;
   addButton.addEventListener('click', () => {
+    if (stockQuantity <= 0) return;
     let cart = [];
     try {
       const saved = JSON.parse(localStorage.getItem('candieScentBarCart') || '[]');
@@ -66,13 +100,16 @@ function createHomeProduct(product, currency) {
       console.error('Could not read the shopping bag:', error);
     }
     const item = cart.find((entry) => entry.productId === product.id);
-    if (item) item.quantity = Math.min(10, item.quantity + 1);
+    if (item && item.quantity >= stockQuantity) return;
+    if (item) item.quantity = Math.min(stockQuantity, 10, item.quantity + 1);
     else cart.push({ productId: product.id, quantity: 1 });
     localStorage.setItem('candieScentBarCart', JSON.stringify(cart));
     window.updateCartBadge();
     window.dispatchEvent(new Event('candie-cart-updated'));
-    addButton.textContent = 'Added to bag';
-    setTimeout(() => { addButton.textContent = 'Add to bag'; }, 1200);
+    const atLimit = cart.some((entry) => entry.productId === product.id && entry.quantity >= stockQuantity);
+    addButton.textContent = atLimit ? 'Stock limit reached' : 'Added to bag';
+    updateHomeProductButtons();
+    if (!atLimit) setTimeout(updateHomeProductButtons, 1200);
   });
   info.appendChild(addButton);
   card.append(imageWrap, info);
@@ -91,6 +128,7 @@ async function loadHomeProducts() {
     }
     homeShopMessage.remove();
     homeShopGrid.replaceChildren(...products.map((product) => createHomeProduct(product, result.settings.currency)));
+    updateHomeProductButtons();
   } catch (error) {
     console.error('Could not load featured products:', error);
     homeShopMessage.textContent = 'Our collection is temporarily unavailable. Please visit the shop again soon.';

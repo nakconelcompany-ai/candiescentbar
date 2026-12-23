@@ -16,7 +16,9 @@ async function verifyPayment() {
     if (!response.ok) throw new Error(result.error || 'Unable to verify payment.');
     if (result.paid) {
       title.textContent = 'Thank you for your order';
-      message.textContent = `Your payment is confirmed. Your order reference is ${result.reference}.`;
+      message.textContent = result.stockAvailable === false
+        ? `Your payment is confirmed, but an item sold out while your payment was processing. Contact us with order reference ${result.reference} so we can help.`
+        : `Your payment is confirmed. Your order reference is ${result.reference}.`;
       localStorage.removeItem('candieScentBarCart');
       window.updateCartBadge();
       window.dispatchEvent(new Event('candie-cart-updated'));

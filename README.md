@@ -12,11 +12,11 @@ The site includes a perfume storefront, Paystack-hosted checkout, a standalone b
    - `PAYSTACK_SECRET_KEY`: your Paystack secret key. Start with a test key; store it only as a secret environment variable, never in the code, browser, or admin form.
    - `SITE_URL`: the full canonical HTTPS URL for that deployment, such as `https://your-site.vercel.app`. Set the correct host URL separately in Vercel and Netlify.
 3. Redeploy after setting environment variables.
-4. Sign in at `/admin.html`. The SQL setup seeds three clearly marked preview perfumes so the shop has example products; they cannot be purchased until edited. Replace their names, descriptions, prices, sizes, and images in **Products**, or add your own. Publish products when ready. Set the store currency and shipping fee/destinations/notes in **Store settings**.
+4. Sign in at `/admin.html`. The SQL setup seeds three clearly marked preview perfumes so the shop has example products; they cannot be purchased until edited. Replace their names, descriptions, prices, sizes, images, and stock counts in **Products**, or add your own. Existing products begin with zero stock after the inventory migration, so enter the quantity you actually have before making each product available for purchase. Products automatically display **Sold out** when stock reaches zero. Publish products when ready. Set the store currency and shipping fee/destinations/notes in **Store settings**.
 5. The checkout callback is generated from `SITE_URL`. Verify your Paystack merchant account supports the selected currency. Complete test transactions before switching to a live secret key.
 6. Customers can browse `/shop.html` and submit orders for Paystack-hosted checkout. Payment is confirmed against Paystack on return before the order is marked paid. Manage paid order fulfillment in the admin dashboard.
 
-Products accept up to 10 JPEG, PNG, or WebP photos. Photos are resized to a maximum 1600-pixel edge and compressed to 1.4 MB or less before being stored in Neon. Uploaded photos use Neon database storage, so account for their size in your database quota.
+Products accept up to 10 JPEG, PNG, or WebP photos. Photos are resized to a maximum 1600-pixel edge, shown without cropping, and compressed to 1.4 MB or less before being stored in Neon. Uploaded photos use Neon database storage, so account for their size in your database quota. Product stock is decremented after Paystack confirms payment; checkout is blocked when requested quantities exceed available stock.
 
 Keep the Paystack secret and Neon connection string private. To enable payments, the merchant must provide and configure their own Paystack account credentials. Do not paste credentials into chat or commit them.
 

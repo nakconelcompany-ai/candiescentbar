@@ -85,7 +85,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);bo
 .form-help{display:block;color:var(--slate);font-size:.75rem;font-weight:400;}
 .product-image-preview{display:flex;flex-wrap:wrap;gap:.7rem;}
 .product-image-item{position:relative;width:100px;height:100px;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--beige);}
-.product-image-item img{width:100%;height:100%;object-fit:cover;}
+.product-image-item img{width:100%;height:100%;object-fit:contain;background:var(--beige);}
 .product-image-item button{position:absolute;top:4px;right:4px;width:25px;height:25px;border:0;border-radius:50%;background:#fff;color:#a33d36;font-weight:700;line-height:1;}
 .toggle-field{display:flex!important;align-items:center;gap:.6rem;min-height:42px;}
 .toggle-field input{width:18px;height:18px;accent-color:var(--gold-dark);}
@@ -96,7 +96,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);bo
 .product-admin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;}
 .product-admin-card{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;}
 .product-admin-image{height:170px;background:var(--beige);display:grid;place-items:center;overflow:hidden;color:var(--gold-dark);font-family:var(--font-display);}
-.product-admin-image img{width:100%;height:100%;object-fit:cover;}
+.product-admin-image img{width:100%;height:100%;object-fit:contain;background:var(--beige);}
 .product-admin-info{padding:1rem;}
 .product-admin-info h3{font-size:1.1rem;margin:0 0 .25rem;}
 .product-admin-info p{font-size:.77rem;color:var(--slate);margin:.3rem 0;}
@@ -104,6 +104,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);bo
 .product-status{padding:.25rem .5rem;background:#f1eee8;border-radius:20px;font-size:.66rem;font-weight:700;}
 .product-status.is-active{background:#e8f3ec;color:#247045;}
 .product-status.is-demo{background:#fff0d4;color:#93652a;}
+.product-status.is-sold-out{background:#fce8e6;color:#a33d36;}
+.product-stock-count{color:var(--slate);font-size:.72rem;font-weight:700;}
 .product-admin-actions{display:flex;gap:.5rem;margin-top:.8rem;}
 .product-admin-actions .button{flex:1;padding:.55rem;font-size:.7rem;}
 .summary,.count{font-size:.83rem;font-weight:700;color:var(--gold-dark);}

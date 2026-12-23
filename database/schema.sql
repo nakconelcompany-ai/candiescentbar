@@ -46,6 +46,7 @@ CREATE TABLE IF NOT EXISTS store_products (
   size_label text NOT NULL DEFAULT '' CHECK (char_length(size_label) <= 40),
   image_url text NOT NULL DEFAULT '' CHECK (char_length(image_url) <= 1000),
   price_minor integer NOT NULL CHECK (price_minor > 0),
+  stock_quantity integer NOT NULL DEFAULT 0 CHECK (stock_quantity >= 0),
   is_active boolean NOT NULL DEFAULT false,
   is_demo boolean NOT NULL DEFAULT false,
   seed_key text UNIQUE,
@@ -55,6 +56,7 @@ CREATE TABLE IF NOT EXISTS store_products (
 
 ALTER TABLE store_products ADD COLUMN IF NOT EXISTS is_demo boolean NOT NULL DEFAULT false;
 ALTER TABLE store_products ADD COLUMN IF NOT EXISTS seed_key text UNIQUE;
+ALTER TABLE store_products ADD COLUMN IF NOT EXISTS stock_quantity integer NOT NULL DEFAULT 0 CHECK (stock_quantity >= 0);
 
 CREATE TABLE IF NOT EXISTS store_product_images (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

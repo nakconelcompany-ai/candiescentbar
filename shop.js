@@ -113,6 +113,13 @@ function makeProductCard(product) {
     demoTag.textContent = 'Preview item';
     imageWrap.appendChild(demoTag);
   }
+  const stockQuantity = Number(product.stockQuantity);
+  if (stockQuantity <= 0) {
+    const soldOutTag = document.createElement('span');
+    soldOutTag.className = 'product-sold-out';
+    soldOutTag.textContent = 'Sold out';
+    imageWrap.appendChild(soldOutTag);
+  }
   const favoriteButton = document.createElement('button');
   favoriteButton.type = 'button';
   favoriteButton.className = 'product-favorite';
@@ -173,7 +180,9 @@ function makeProductCard(product) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'btn btn-gold product-add';
-  button.textContent = 'Add to bag';
+  button.dataset.productId = product.id;
+  button.disabled = stockQuantity <= 0;
+  button.textContent = stockQuantity <= 0 ? 'Sold out' : 'Add to bag';
   button.addEventListener('click', () => changeQuantity(product.id, 1));
   buyRow.append(price, button);
   info.appendChild(buyRow);
@@ -209,7 +218,16 @@ function renderProducts() {
 }
 
 function changeQuantity(productId, delta) {
+  const product = store && store.products.find((item) => item.id === productId);
   const entry = cart.find((item) => item.productId === productId);
+  if (
+    delta > 0
+    && (
+      !product
+      || Number(product.stockQuantity) <= 0
+      || entry && entry.quantity >= Number(product.stockQuantity)
+    )
+  ) return;
   if (entry) {
     entry.quantity += delta;
     if (entry.quantity <= 0) cart = cart.filter((item) => item.productId !== productId);
@@ -219,6 +237,21 @@ function changeQuantity(productId, delta) {
   }
   saveCart();
   renderCart();
+  updateProductButtons();
+}
+
+function updateProductButtons() {
+  if (!store || !productGrid) return;
+  productGrid.querySelectorAll('.product-add[data-product-id]').forEach((button) => {
+    const product = store.products.find((item) => item.id === button.dataset.productId);
+    if (!product) return;
+    const inCart = cart.find((item) => item.productId === product.id);
+    const stockQuantity = Number(product.stockQuantity);
+    const soldOut = stockQuantity <= 0;
+    const atLimit = inCart && inCart.quantity >= stockQuantity;
+    button.disabled = soldOut || Boolean(atLimit);
+    button.textContent = soldOut ? 'Sold out' : atLimit ? 'Stock limit reached' : 'Add to bag';
+  });
 }
 
 function renderCart() {
@@ -234,14 +267,19 @@ function renderCart() {
   if (clearCartButton) clearCartButton.hidden = cartEntries.length === 0;
   if (!cartEntries.length) return;
   const demoItemsInCart = cartEntries.some((entry) => entry.product.isDemo);
+  const insufficientStock = cartEntries.some((entry) => entry.quantity > Number(entry.product.stockQuantity));
   const checkoutButton = checkoutForm.querySelector('.checkout-button');
-  checkoutButton.disabled = demoItemsInCart;
+  checkoutButton.disabled = demoItemsInCart || insufficientStock;
   checkoutButton.textContent = demoItemsInCart
     ? 'Update preview items in Admin to enable checkout'
+    : insufficientStock
+      ? 'Update quantities to continue'
     : 'Continue to secure payment';
   checkoutMessage.textContent = demoItemsInCart
     ? 'These are sample products. Edit them in Admin before accepting customer orders.'
-    : '';
+    : insufficientStock
+      ? 'Some items are sold out or your quantity is above the available stock. Update your bag to continue.'
+      : '';
   checkoutMessage.classList.toggle('error', false);
 
   let subtotal = 0;
@@ -279,6 +317,14 @@ function renderCart() {
       size.textContent = entry.product.size;
       description.appendChild(size);
     }
+    if (entry.quantity > Number(entry.product.stockQuantity)) {
+      const stockNotice = document.createElement('p');
+      stockNotice.className = 'cart-stock-notice';
+      stockNotice.textContent = Number(entry.product.stockQuantity) > 0
+        ? `Only ${entry.product.stockQuantity} available. Reduce the quantity to continue.`
+        : 'Sold out. Remove this item or check back later.';
+      description.appendChild(stockNotice);
+    }
     const controls = document.createElement('div');
     controls.className = 'quantity-controls';
     const decrease = document.createElement('button');
@@ -292,7 +338,7 @@ function renderCart() {
     increase.type = 'button';
     increase.setAttribute('aria-label', `Add one ${entry.product.name}`);
     increase.textContent = '+';
-    increase.disabled = entry.quantity >= 10;
+    increase.disabled = entry.quantity >= Math.min(10, Number(entry.product.stockQuantity));
     increase.addEventListener('click', () => changeQuantity(entry.productId, 1));
     controls.append(decrease, quantity, increase);
     const total = document.createElement('span');
@@ -308,6 +354,7 @@ function renderCart() {
   document.getElementById('cartTotal').textContent = formatPrice(subtotal + shipping);
   document.getElementById('shippingDetails').textContent =
     `${store.settings.shippingRegions}${store.settings.shippingNote ? ` · ${store.settings.shippingNote}` : ''}`;
+  updateProductButtons();
 }
 
 const clearCartButton = document.getElementById('clearCartButton');
