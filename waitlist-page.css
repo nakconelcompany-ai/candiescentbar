@@ -2,6 +2,18 @@
   min-height:calc(100vh - 164px);
   padding:10rem 6vw 5rem;
 }
+.waitlist-perfume{
+  width:min(220px,55vw);
+  margin:0 auto 2rem;
+  overflow:hidden;
+  border-radius:12px;
+  box-shadow:0 16px 42px rgba(31,31,31,.14);
+}
+.waitlist-perfume img{
+  display:block;
+  width:100%;
+  height:auto;
+}
 .waitlist-page .section-head h1{
   color:var(--charcoal);
   font-family:var(--font-display);
