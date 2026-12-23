@@ -699,10 +699,10 @@ async function saveBulkProducts(event) {
 }
 
 document.getElementById('toggleBulkProductsButton').addEventListener('click', (event) => {
-  bulkProductPanel.hidden = !bulkProductPanel.hidden;
-  event.currentTarget.setAttribute('aria-expanded', String(!bulkProductPanel.hidden));
-  if (!bulkProductPanel.hidden && !bulkProductEntries.children.length) addBulkProductEntry();
-  if (!bulkProductPanel.hidden) bulkProductPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  bulkProductPanel.hidden = false;
+  event.currentTarget.setAttribute('aria-expanded', 'true');
+  if (!bulkProductEntries.children.length) addBulkProductEntry();
+  bulkProductPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 document.getElementById('closeBulkProductsButton').addEventListener('click', () => {
   bulkProductPanel.hidden = true;
