@@ -83,6 +83,25 @@ async function loadCartCatalog() {
   return catalogPromise;
 }
 
+async function reconcileCartWithCatalog() {
+  if (!readCart().length) return;
+  try {
+    const store = await loadCartCatalog();
+    const productIds = new Set(store.products.map((product) => String(product.id)));
+    const currentCart = readCart();
+    const validCart = currentCart.filter((item) => (
+      item
+      && productIds.has(String(item.productId))
+      && Number.isInteger(Number(item.quantity))
+      && Number(item.quantity) > 0
+      && Number(item.quantity) <= 10
+    ));
+    if (validCart.length !== currentCart.length) writeCart(validCart);
+  } catch (error) {
+    console.error('Could not validate the shopping bag:', error);
+  }
+}
+
 function formatCartPrice(minor, currency) {
   return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(Number(minor) / 100);
 }
@@ -266,3 +285,4 @@ window.addEventListener('storage', (event) => {
 });
 window.addEventListener('candie-cart-updated', updateCartBadge);
 updateCartBadge();
+reconcileCartWithCatalog();
