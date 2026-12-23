@@ -26,9 +26,8 @@ Keep the Paystack secret and Neon connection string private. To enable payments,
 - `/shop.html`: searchable product catalog, price sorting, favorites, and a quick shopping-bag preview.
 - `/cart.html`: full shopping bag, quantity controls, delivery totals, and secure checkout.
 - `/booking.html`: the event booking request form.
-- `/waitlist.html`: perfume launch waitlist.
 - `/admin.html`: products, orders, shipping/currency settings, waitlist, and reviews.
 
-The public waitlist collects name, email, and consent to receive launch updates. Email addresses are unique. The admin can manage the early-bird offer, export registrations to CSV, and permanently delete individual signups.
+Waitlist signup is no longer linked from the public site. Existing registrations and offer settings remain available in Admin, where staff can manage the offer, export registrations to CSV, and delete individual signups.
 
 For local development, install dependencies with `npm install`, create an untracked `.env` based on [`.env.example`](./.env.example), then use `vercel dev` or `netlify dev`. A static file server alone cannot run the API functions.
