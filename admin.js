@@ -27,6 +27,10 @@ const productForm = document.getElementById('productForm');
 const productMessage = document.getElementById('productMessage');
 const adminProducts = document.getElementById('adminProducts');
 const ordersRows = document.getElementById('ordersRows');
+const bulkProductPanel = document.getElementById('bulkProductPanel');
+const bulkProductForm = document.getElementById('bulkProductForm');
+const bulkProductEntries = document.getElementById('bulkProductEntries');
+const bulkProductMessage = document.getElementById('bulkProductMessage');
 
 let adminToken = sessionStorage.getItem(TOKEN_KEY);
 let waitlistSignups = [];
@@ -529,6 +533,183 @@ loginForm.addEventListener('submit', async (event) => {
     button.disabled = false;
   }
 });
+
+function updateBulkProductNumbers() {
+  bulkProductEntries.querySelectorAll('.bulk-product-entry').forEach((entry, index) => {
+    entry.querySelector('[data-bulk-number]').textContent = String(index + 1);
+  });
+}
+
+function addBulkProductEntry() {
+  const template = document.getElementById('bulkProductEntryTemplate');
+  const entry = template.content.firstElementChild.cloneNode(true);
+  const active = entry.querySelector('[data-bulk-field="active"]');
+  const confirmation = entry.querySelector('[data-bulk-field="confirmRealProduct"]');
+  const imageInput = entry.querySelector('[data-bulk-field="images"]');
+  active.addEventListener('change', () => {
+    confirmation.required = active.checked;
+  });
+  imageInput.addEventListener('change', () => {
+    const fileNames = Array.from(imageInput.files || []).map((file) => file.name);
+    entry.querySelector('[data-bulk-file-names]').textContent = fileNames.length
+      ? fileNames.join(', ')
+      : 'No photos selected.';
+    imageInput.setCustomValidity('');
+  });
+  entry.querySelector('.bulk-product-remove').addEventListener('click', () => {
+    if (
+      entry.dataset.productId
+      && !confirm('This product has already been created. Removing this entry will not delete the product. Continue?')
+    ) return;
+    entry.remove();
+    updateBulkProductNumbers();
+  });
+  bulkProductEntries.appendChild(entry);
+  updateBulkProductNumbers();
+  showMessage(bulkProductMessage, '', false);
+  entry.querySelector('[data-bulk-field="name"]').focus();
+}
+
+function validateBulkProductEntries() {
+  let valid = true;
+  bulkProductEntries.querySelectorAll('.bulk-product-entry').forEach((entry) => {
+    const active = entry.querySelector('[data-bulk-field="active"]');
+    const confirmation = entry.querySelector('[data-bulk-field="confirmRealProduct"]');
+    const imageInput = entry.querySelector('[data-bulk-field="images"]');
+    confirmation.required = active.checked;
+    const files = Array.from(imageInput.files || []);
+    const oversizedFile = files.find((file) => file.size > 20000000);
+    const imageError = files.length > 10
+      ? 'A product can have up to 10 photos.'
+      : oversizedFile
+        ? `${oversizedFile.name} is over 20 MB. Choose a smaller image.`
+        : '';
+    imageInput.setCustomValidity(imageError);
+    if (imageError) valid = false;
+  });
+  return valid;
+}
+
+function setBulkProductSaving(saving) {
+  document.getElementById('addBulkProductButton').disabled = saving;
+  document.getElementById('saveBulkProductsButton').disabled = saving;
+  bulkProductPanel.querySelector('#closeBulkProductsButton').disabled = saving;
+  document.getElementById('toggleBulkProductsButton').disabled = saving;
+  bulkProductEntries.querySelectorAll('.bulk-product-entry').forEach((entry) => {
+    const productCreated = Boolean(entry.dataset.productId);
+    entry.querySelectorAll('input, textarea, select').forEach((field) => {
+      field.disabled = saving || productCreated;
+    });
+    entry.querySelector('.bulk-product-remove').disabled = saving;
+  });
+}
+
+async function saveBulkProducts(event) {
+  event.preventDefault();
+  const entries = Array.from(bulkProductEntries.querySelectorAll('.bulk-product-entry'));
+  if (!entries.length) {
+    showMessage(bulkProductMessage, 'Add at least one product before saving.', true);
+    return;
+  }
+  const entriesAreValid = validateBulkProductEntries();
+  const formIsValid = bulkProductForm.reportValidity();
+  if (!entriesAreValid || !formIsValid) return;
+
+  setBulkProductSaving(true);
+  showMessage(bulkProductMessage, '', false);
+  let createdCount = 0;
+  let completedCount = 0;
+  let failureCount = 0;
+  let shouldRefreshStore = false;
+
+  for (const entry of entries) {
+    const status = entry.querySelector('[data-bulk-status]');
+    const value = (field) => entry.querySelector(`[data-bulk-field="${field}"]`).value;
+    try {
+      let productId = entry.dataset.productId;
+      if (!productId) {
+        status.textContent = `Saving ${value('name')}…`;
+        const saved = await adminRequest(STORE_ENDPOINT, {
+          method: 'POST',
+          body: JSON.stringify({
+            resource: 'product',
+            name: value('name'),
+            size: value('size'),
+            stockQuantity: Number(value('stockQuantity')),
+            price: Number(value('price')),
+            description: value('description'),
+            imageUrl: '',
+            active: entry.querySelector('[data-bulk-field="active"]').checked,
+            confirmRealProduct: entry.querySelector('[data-bulk-field="confirmRealProduct"]').checked,
+          }),
+        });
+        productId = String(saved.product.id);
+        entry.dataset.productId = productId;
+        entry.dataset.uploadedImages = '0';
+        createdCount += 1;
+        shouldRefreshStore = true;
+        setBulkProductSaving(true);
+      }
+
+      const imageInput = entry.querySelector('[data-bulk-field="images"]');
+      const files = Array.from(imageInput.files || []);
+      let uploadedImages = Number(entry.dataset.uploadedImages || 0);
+      while (uploadedImages < files.length) {
+        status.textContent = `Uploading photo ${uploadedImages + 1} of ${files.length} for ${value('name')}…`;
+        await uploadProductImage(productId, files[uploadedImages]);
+        uploadedImages += 1;
+        entry.dataset.uploadedImages = String(uploadedImages);
+      }
+      entry.remove();
+      completedCount += 1;
+    } catch (error) {
+      failureCount += 1;
+      status.textContent = entry.dataset.productId
+        ? `Product created, but a photo could not be uploaded: ${error.message} Save again to retry the remaining photos.`
+        : `Could not save this product: ${error.message}`;
+    }
+  }
+
+  let refreshError = '';
+  if (shouldRefreshStore) {
+    try {
+      await loadStore();
+    } catch (error) {
+      refreshError = ` Products were saved, but the product list could not refresh: ${error.message}`;
+    }
+  }
+
+  if (failureCount) {
+    const createdMessage = createdCount ? `Created ${createdCount} product${createdCount === 1 ? '' : 's'}. ` : '';
+    showMessage(
+      bulkProductMessage,
+      `${createdMessage}${failureCount} product entr${failureCount === 1 ? 'y needs' : 'ies need'} attention. See each entry for details.${refreshError}`,
+      true,
+    );
+  } else if (createdCount) {
+    showMessage(bulkProductMessage, `Added ${createdCount} product${createdCount === 1 ? '' : 's'}.${refreshError}`, Boolean(refreshError));
+  } else if (completedCount) {
+    showMessage(
+      bulkProductMessage,
+      `Finished photo uploads for ${completedCount} product${completedCount === 1 ? '' : 's'}.${refreshError}`,
+      Boolean(refreshError),
+    );
+  }
+  setBulkProductSaving(false);
+}
+
+document.getElementById('toggleBulkProductsButton').addEventListener('click', (event) => {
+  bulkProductPanel.hidden = !bulkProductPanel.hidden;
+  event.currentTarget.setAttribute('aria-expanded', String(!bulkProductPanel.hidden));
+  if (!bulkProductPanel.hidden && !bulkProductEntries.children.length) addBulkProductEntry();
+  if (!bulkProductPanel.hidden) bulkProductPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+document.getElementById('closeBulkProductsButton').addEventListener('click', () => {
+  bulkProductPanel.hidden = true;
+  document.getElementById('toggleBulkProductsButton').setAttribute('aria-expanded', 'false');
+});
+document.getElementById('addBulkProductButton').addEventListener('click', () => addBulkProductEntry());
+bulkProductForm.addEventListener('submit', saveBulkProducts);
 
 productForm.addEventListener('submit', async (event) => {
   event.preventDefault();

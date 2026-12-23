@@ -92,6 +92,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);bo
 .form-actions{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;}
 .form-message{min-height:1.2rem;margin:.5rem 0 0;color:var(--gold-dark);font-size:.82rem;}
 .form-message.error{color:#a33d36;}
+.bulk-product-entry{min-width:0;margin:0 0 1rem;padding:1rem;border:1px solid var(--line);border-radius:9px;}
+.bulk-product-entry-legend{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;padding:0 .25rem;font:600 1rem var(--font-display);}
+.bulk-product-entry-legend .button{min-height:34px;padding:.45rem .7rem;font:700 .7rem var(--font-body);}
+.bulk-product-entry-message{margin:.75rem 0 0;}
+.bulk-product-file-names{display:block;color:var(--slate);font-size:.72rem;font-weight:400;overflow-wrap:anywhere;}
+.bulk-product-actions{margin-top:1rem;}
 .list-heading{margin-top:2rem;}
 .product-admin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;}
 .product-admin-card{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;}

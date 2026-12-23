@@ -78,8 +78,44 @@
         <section class="admin-view" id="view-products" hidden>
           <div class="section-heading page-section-heading">
             <div><span class="eyebrow">Your collection</span><h2>Perfume products</h2><p>Add products, update prices and stock, and choose what customers can see. Products with zero stock show as sold out. Sample products are marked DEMO and cannot be purchased until you edit them.</p></div>
-            <a class="button button-secondary" href="shop.html" target="_blank" rel="noopener">Preview shop</a>
+            <div class="button-row">
+              <button class="button button-secondary" id="toggleBulkProductsButton" type="button" aria-expanded="false" aria-controls="bulkProductPanel">Add multiple products</button>
+              <a class="button button-secondary" href="shop.html" target="_blank" rel="noopener">Preview shop</a>
+            </div>
           </div>
+          <section class="panel bulk-product-panel" id="bulkProductPanel" hidden>
+            <div class="section-heading">
+              <div><h3>Add multiple products</h3><p>Prepare several products, then save them together. Each product can have its own stock and up to 10 photos.</p></div>
+              <button class="button button-secondary" id="closeBulkProductsButton" type="button">Close</button>
+            </div>
+            <form id="bulkProductForm">
+              <div class="bulk-product-entries" id="bulkProductEntries"></div>
+              <div class="form-actions bulk-product-actions">
+                <button class="button button-secondary" id="addBulkProductButton" type="button">Add another product</button>
+                <button class="button button-primary" id="saveBulkProductsButton" type="submit">Save all products</button>
+              </div>
+              <p class="form-message" id="bulkProductMessage" role="status" aria-live="polite"></p>
+            </form>
+          </section>
+          <template id="bulkProductEntryTemplate">
+            <fieldset class="bulk-product-entry">
+              <legend class="bulk-product-entry-legend">
+                <span>Product <span data-bulk-number></span></span>
+                <button class="button button-danger bulk-product-remove" type="button">Remove</button>
+              </legend>
+              <div class="admin-form bulk-product-fields">
+                <label>Product name<input data-bulk-field="name" required maxlength="120" placeholder="Candie Signature"></label>
+                <label>Size / volume<input data-bulk-field="size" maxlength="40" placeholder="50 ml"></label>
+                <label>Price<input data-bulk-field="price" type="number" min="0.01" step="0.01" required placeholder="0.00"></label>
+                <label>Stock quantity<input data-bulk-field="stockQuantity" type="number" min="0" max="1000000" step="1" value="0" required><span class="form-help">Zero displays Sold out.</span></label>
+                <label class="form-wide">Description<textarea data-bulk-field="description" rows="3" maxlength="2000" placeholder="Describe this fragrance."></textarea></label>
+                <label class="form-wide">Product photos<input data-bulk-field="images" type="file" accept="image/jpeg,image/png,image/webp" multiple><span class="form-help">Choose up to 10 JPEG, PNG, or WebP photos. Images are resized before upload.</span><span class="bulk-product-file-names" data-bulk-file-names>No photos selected.</span></label>
+                <label class="toggle-field"><input data-bulk-field="active" type="checkbox"> Publish this product in the shop</label>
+                <label class="toggle-field form-wide"><input data-bulk-field="confirmRealProduct" type="checkbox"> I confirm this is a real product and its price is accurate</label>
+              </div>
+              <p class="form-message bulk-product-entry-message" data-bulk-status role="status" aria-live="polite"></p>
+            </fieldset>
+          </template>
           <div class="panel">
             <h3 id="productFormTitle">Add a perfume</h3>
             <form id="productForm" class="admin-form">
