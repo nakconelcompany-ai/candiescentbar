@@ -57,7 +57,9 @@ async function adminRequest(url, options = {}) {
   if (options.body) headers.set('Content-Type', 'application/json');
   if (adminToken) headers.set('Authorization', `Bearer ${adminToken}`);
   const response = await fetch(url, { ...options, headers });
-  const result = await response.json();
+  const result = await response.json().catch(() => ({
+    error: `The server returned an unexpected response (${response.status}). Please try again later.`,
+  }));
   if (!response.ok) {
     if (response.status === 401 && adminToken) clearAdminSession();
     throw new Error(result.error || 'The request could not be completed.');
@@ -526,7 +528,13 @@ productForm.addEventListener('submit', async (event) => {
   if (!productForm.reportValidity()) return;
   const id = document.getElementById('productId').value;
   const button = document.getElementById('saveProductButton');
+  const isActive = document.getElementById('productActive').checked;
+  const confirmedRealProduct = document.getElementById('confirmProductReal').checked;
   const uploadedImages = editingProduct && Array.isArray(editingProduct.images) ? editingProduct.images.length : 0;
+  if (isActive && !confirmedRealProduct) {
+    showMessage(productMessage, 'Confirm the product details and price are accurate before publishing.', true);
+    return;
+  }
   if (uploadedImages + pendingImageFiles.length > 10) {
     showMessage(productMessage, 'A product can have up to 10 uploaded photos.', true);
     return;
@@ -541,8 +549,8 @@ productForm.addEventListener('submit', async (event) => {
     price: Number(document.getElementById('productPrice').value),
     description: document.getElementById('productDescription').value,
     imageUrl: editingLegacyImageUrl,
-    active: document.getElementById('productActive').checked,
-    confirmRealProduct: document.getElementById('confirmProductReal').checked,
+    active: isActive,
+    confirmRealProduct: confirmedRealProduct,
   };
   try {
     const saved = await adminRequest(STORE_ENDPOINT, {

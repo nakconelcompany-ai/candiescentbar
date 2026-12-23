@@ -25,8 +25,8 @@
         <a href="index.html#reviews" class="nav-link">Reviews</a>
         <a href="booking.html" class="nav-link nav-cta">Book</a>
       </nav>
-      <a class="header-cart" id="headerCartButton" href="#cart" aria-label="Shopping bag">
-        <img src="cart.png" alt="">
+      <a class="header-cart" id="headerCartButton" href="cart.html" aria-label="Shopping bag" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.4L22 8H6"></path><circle cx="10" cy="20" r="1.2"></circle><circle cx="18" cy="20" r="1.2"></circle></svg>
         <span class="cart-badge" id="headerCartCount" hidden>0</span>
       </a>
       <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
@@ -59,38 +59,6 @@
       <div class="product-grid" id="productGrid"></div>
     </section>
 
-    <section class="cart-section" id="cart">
-      <div class="cart-heading">
-        <div>
-          <span class="eyebrow">Your Selection</span>
-          <h2>Your Shopping Bag</h2>
-        </div>
-        <button class="text-button" id="clearCartButton" type="button" hidden>Clear bag</button>
-      </div>
-      <p class="cart-empty" id="cartEmpty">Your shopping bag is empty. Choose a fragrance above to begin.</p>
-      <div class="cart-items" id="cartItems"></div>
-      <div class="cart-totals" id="cartTotals" hidden>
-        <div><span>Subtotal</span><strong id="cartSubtotal">—</strong></div>
-        <div><span>Shipping</span><strong id="cartShipping">—</strong></div>
-        <div class="cart-grand-total"><span>Total</span><strong id="cartTotal">—</strong></div>
-        <p id="shippingDetails"></p>
-      </div>
-
-      <form class="checkout-form" id="checkoutForm" hidden>
-        <h3>Delivery details</h3>
-        <div class="checkout-grid">
-          <label>Full name<input name="name" autocomplete="name" required maxlength="120"></label>
-          <label>Email address<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
-          <label>Phone number<input name="phone" type="tel" autocomplete="tel" required maxlength="40"></label>
-          <label>Country<input name="country" autocomplete="country-name" required maxlength="100"></label>
-          <label>City<input name="city" autocomplete="address-level2" required maxlength="100"></label>
-          <label class="checkout-full">Street address<input name="address" autocomplete="street-address" required maxlength="300"></label>
-        </div>
-        <button class="btn btn-gold checkout-button" type="submit">Continue to secure payment</button>
-        <p class="checkout-message" id="checkoutMessage" role="status" aria-live="polite"></p>
-        <p class="checkout-security">Payments are securely processed by Paystack. Your card details are never stored on this website.</p>
-      </form>
-    </section>
   </main>
 
   <footer class="site-footer">

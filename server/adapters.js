@@ -24,6 +24,11 @@ async function execute(route, request) {
     return await route({ ...request, body: parseBody(request.body) });
   } catch (error) {
     if (error instanceof ApiError) return jsonResponse(error.status, { error: error.message });
+    if (error && (error.code === '42P01' || error.code === '42703')) {
+      return jsonResponse(503, {
+        error: 'The Neon database schema is missing or outdated. Run the latest database/schema.sql in the Neon SQL Editor.',
+      });
+    }
     console.error('Waitlist API request failed:', error);
     return jsonResponse(500, { error: 'The request could not be completed. Please try again later.' });
   }

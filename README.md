@@ -23,7 +23,8 @@ Keep the Paystack secret and Neon connection string private. To enable payments,
 ## Site pages
 
 - `/`: home, featured products, events, and reviews.
-- `/shop.html`: searchable product catalog, price sorting, favorites, image cart badge, cart, shipping details, and checkout.
+- `/shop.html`: searchable product catalog, price sorting, favorites, and a quick shopping-bag preview.
+- `/cart.html`: full shopping bag, quantity controls, delivery totals, and secure checkout.
 - `/booking.html`: the event booking request form.
 - `/waitlist.html`: perfume launch waitlist.
 - `/admin.html`: products, orders, shipping/currency settings, waitlist, and reviews.
