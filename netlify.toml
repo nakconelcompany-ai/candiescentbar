@@ -10,6 +10,18 @@
 
 [[redirects]]
   from = "/"
+  to = "/home"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/home.html"
+  to = "/home"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/home"
   to = "/home.html"
   status = 200
   force = true

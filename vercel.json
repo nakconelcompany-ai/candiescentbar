@@ -2,8 +2,19 @@
   "redirects": [
     {
       "source": "/",
-      "destination": "/home.html",
+      "destination": "/home",
       "permanent": false
+    },
+    {
+      "source": "/home.html",
+      "destination": "/home",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/home",
+      "destination": "/home.html"
     }
   ]
 }
