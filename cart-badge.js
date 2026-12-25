@@ -41,7 +41,7 @@ function createCartPopover() {
   totals.className = 'cart-popover-totals';
   const viewBag = document.createElement('a');
   viewBag.className = 'btn btn-gold cart-popover-view';
-  viewBag.href = '/cart.html';
+  viewBag.href = '/cart';
   viewBag.textContent = 'Open full bag';
   panel.append(heading, items, totals, viewBag);
   document.body.appendChild(panel);
@@ -134,12 +134,12 @@ async function renderCartPopover() {
     empty.textContent = 'Your bag is empty. Add a fragrance to get started.';
     itemsRegion.appendChild(empty);
     viewBag.textContent = 'Continue shopping';
-    viewBag.href = '/shop.html';
+    viewBag.href = '/shop';
     return;
   }
 
   viewBag.textContent = 'Open full bag';
-  viewBag.href = '/cart.html';
+  viewBag.href = '/cart';
   const loading = document.createElement('p');
   loading.className = 'cart-popover-empty';
   loading.textContent = 'Loading your items…';

@@ -27,6 +27,90 @@
   force = true
 
 [[redirects]]
+  from = "/index.html"
+  to = "/index"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/index"
+  to = "/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/shop.html"
+  to = "/shop"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/shop"
+  to = "/shop.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/cart.html"
+  to = "/cart"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/cart"
+  to = "/cart.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/booking.html"
+  to = "/booking"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/booking"
+  to = "/booking.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/waitlist.html"
+  to = "/waitlist"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/waitlist"
+  to = "/waitlist.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/admin.html"
+  to = "/admin"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/admin"
+  to = "/admin.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/payment-return.html"
+  to = "/payment-return"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/payment-return"
+  to = "/payment-return.html"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/api/waitlist"
   to = "/.netlify/functions/waitlist"
   status = 200

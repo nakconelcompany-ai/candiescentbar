@@ -9,12 +9,75 @@
       "source": "/home.html",
       "destination": "/home",
       "permanent": false
+    },
+    {
+      "source": "/index.html",
+      "destination": "/index",
+      "permanent": false
+    },
+    {
+      "source": "/shop.html",
+      "destination": "/shop",
+      "permanent": false
+    },
+    {
+      "source": "/cart.html",
+      "destination": "/cart",
+      "permanent": false
+    },
+    {
+      "source": "/booking.html",
+      "destination": "/booking",
+      "permanent": false
+    },
+    {
+      "source": "/waitlist.html",
+      "destination": "/waitlist",
+      "permanent": false
+    },
+    {
+      "source": "/admin.html",
+      "destination": "/admin",
+      "permanent": false
+    },
+    {
+      "source": "/payment-return.html",
+      "destination": "/payment-return",
+      "permanent": false
     }
   ],
   "rewrites": [
     {
       "source": "/home",
       "destination": "/home.html"
+    },
+    {
+      "source": "/index",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/shop",
+      "destination": "/shop.html"
+    },
+    {
+      "source": "/cart",
+      "destination": "/cart.html"
+    },
+    {
+      "source": "/booking",
+      "destination": "/booking.html"
+    },
+    {
+      "source": "/waitlist",
+      "destination": "/waitlist.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin.html"
+    },
+    {
+      "source": "/payment-return",
+      "destination": "/payment-return.html"
     }
   ]
 }

@@ -386,7 +386,7 @@ export async function paystackCheckoutRoute({ method, body }) {
   try {
     const parsedUrl = new URL(siteUrl);
     if (parsedUrl.protocol !== 'https:' && parsedUrl.hostname !== 'localhost') throw new Error('Invalid protocol');
-    callbackUrl = `${parsedUrl.origin}/payment-return.html`;
+    callbackUrl = `${parsedUrl.origin}/payment-return`;
   } catch {
     throw new ApiError(503, 'The store site URL is not configured correctly.');
   }
