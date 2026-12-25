@@ -22,7 +22,8 @@ Keep the Paystack secret and Neon connection string private. To enable payments,
 
 ## Site pages
 
-- `/`: home, featured products, events, and reviews.
+- `/`: the recreated original-style homepage with the hero, past events, reviews, and booking form. It is served from `home.html`; `index.html` remains unchanged.
+- `/index.html`: the current storefront homepage with featured products, events, and reviews.
 - `/shop.html`: searchable product catalog, price sorting, favorites, and a quick shopping-bag preview.
 - `/cart.html`: full shopping bag, quantity controls, delivery totals, and secure checkout.
 - `/booking.html`: the event booking request form.

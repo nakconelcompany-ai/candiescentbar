@@ -9,6 +9,12 @@
   node_bundler = "esbuild"
 
 [[redirects]]
+  from = "/"
+  to = "/home.html"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/api/waitlist"
   to = "/.netlify/functions/waitlist"
   status = 200
