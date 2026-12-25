@@ -1,26 +1,6 @@
 const waitlistForm = document.getElementById('waitlistForm');
 const waitlistMessage = document.getElementById('waitlistMessage');
 const waitlistOffer = document.getElementById('waitlistOffer');
-const navToggle = document.getElementById('navToggle');
-const mainNav = document.getElementById('mainNav');
-const navBackdrop = document.getElementById('navBackdrop');
-
-function closeMobileNav() {
-  navToggle.classList.remove('is-open');
-  navToggle.setAttribute('aria-expanded', 'false');
-  mainNav.classList.remove('is-open');
-  navBackdrop.classList.remove('is-open');
-}
-
-navToggle.addEventListener('click', () => {
-  const willOpen = !mainNav.classList.contains('is-open');
-  navToggle.classList.toggle('is-open', willOpen);
-  navToggle.setAttribute('aria-expanded', String(willOpen));
-  mainNav.classList.toggle('is-open', willOpen);
-  navBackdrop.classList.toggle('is-open', willOpen);
-});
-navBackdrop.addEventListener('click', closeMobileNav);
-mainNav.querySelectorAll('.nav-link').forEach((link) => link.addEventListener('click', closeMobileNav));
 
 async function loadWaitlistOffer() {
   try {
