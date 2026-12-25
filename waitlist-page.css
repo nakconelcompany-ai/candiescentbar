@@ -5,9 +5,6 @@
 .waitlist-perfume{
   width:min(220px,55vw);
   margin:0 auto 2rem;
-  overflow:hidden;
-  border-radius:12px;
-  box-shadow:0 16px 42px rgba(31,31,31,.14);
 }
 .waitlist-perfume img{
   display:block;
