@@ -676,3 +676,129 @@ section{padding:7rem 6vw;}
 @media (prefers-reduced-motion:reduce){
   .fade-up{transition:none;opacity:1;transform:none;}
 }
+
+/* ---------- Booking glass refresh ---------- */
+.booking{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  padding-top:9rem;
+  background:
+    radial-gradient(ellipse at 9% 12%,rgba(200,164,106,.22),transparent 32rem),
+    radial-gradient(ellipse at 91% 28%,rgba(231,213,185,.62),transparent 35rem),
+    linear-gradient(145deg,#f9f7f3 4%,#f1ebe2 52%,#f8f6f2 100%);
+}
+.booking .section-head{position:relative;max-width:720px;margin-bottom:2.6rem;}
+.booking .section-head h1{font-size:clamp(2.5rem,5vw,3.8rem);letter-spacing:-.025em;}
+.booking .section-head p{max-width:580px;margin:.8rem auto 0;}
+.booking-card{
+  position:relative;
+  padding:clamp(1.5rem,4vw,3rem);
+  background:rgba(255,255,255,.62);
+  border:1px solid rgba(255,255,255,.82);
+  border-radius:26px;
+  box-shadow:0 24px 70px rgba(75,58,35,.12),inset 0 1px rgba(255,255,255,.92);
+  backdrop-filter:blur(26px) saturate(150%);
+  -webkit-backdrop-filter:blur(26px) saturate(150%);
+}
+.booking-card::before{
+  content:"";
+  position:absolute;
+  inset:0 0 auto;
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.98),transparent);
+  pointer-events:none;
+}
+.booking-card .form-row{gap:1.3rem;margin-bottom:1.35rem;}
+.booking-card .field{gap:.55rem;}
+.booking-card .field label{font-weight:700;color:#37322b;}
+.booking-card .field input,
+.booking-card .field select,
+.booking-card .field textarea{
+  min-height:48px;
+  border:1px solid rgba(137,122,98,.2);
+  border-radius:12px;
+  background:rgba(255,255,255,.68);
+  box-shadow:inset 0 1px 2px rgba(60,48,31,.025);
+  transition:border-color .2s ease,background .2s ease,box-shadow .2s ease;
+}
+.booking-card .field textarea{min-height:100px;}
+.booking-card .field input:focus,
+.booking-card .field select:focus,
+.booking-card .field textarea:focus{
+  background:rgba(255,255,255,.95);
+  border-color:rgba(169,133,74,.68);
+  box-shadow:0 0 0 4px rgba(200,164,106,.15);
+}
+.booking-card .budget-input{
+  min-height:48px;
+  border-color:rgba(137,122,98,.2);
+  border-radius:12px;
+  background:rgba(255,255,255,.68);
+  transition:border-color .2s ease,box-shadow .2s ease,background .2s ease;
+}
+.booking-card .budget-input:focus-within{
+  border-color:rgba(169,133,74,.68);
+  background:rgba(255,255,255,.95);
+  box-shadow:0 0 0 4px rgba(200,164,106,.15);
+}
+.booking-card .budget-input input:focus{box-shadow:none;}
+.booking-card .btn-submit{
+  min-height:50px;
+  border-radius:13px;
+  background:linear-gradient(135deg,#28251f,#494034);
+  box-shadow:0 8px 18px rgba(41,36,28,.15),inset 0 1px rgba(255,255,255,.12);
+  transition:background .2s ease,transform .2s ease,box-shadow .2s ease;
+}
+.booking-card .btn-submit:hover{
+  background:linear-gradient(135deg,#987443,#b38a50);
+  box-shadow:0 10px 22px rgba(129,97,48,.2);
+}
+.booking-card .btn-submit:focus-visible{
+  outline:3px solid rgba(169,133,74,.55);
+  outline-offset:3px;
+}
+.booking-card .form-success{
+  padding:.8rem 1rem;
+  border:1px solid rgba(200,164,106,.2);
+  border-radius:12px;
+  background:rgba(255,255,255,.58);
+}
+.booking-card .form-success.error{
+  border-color:rgba(179,65,58,.2);
+  background:rgba(255,255,255,.68);
+}
+@media (max-width:900px){
+  .booking{padding-top:7rem;}
+  .booking .section-head{margin-bottom:2rem;}
+}
+@media (prefers-reduced-motion:reduce){
+  .booking-card .field input,
+  .booking-card .field select,
+  .booking-card .field textarea,
+  .booking-card .budget-input,
+  .booking-card .btn-submit{transition:none;}
+}
+.hero-order-btn{
+  color:#fff;
+  background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(200,164,106,.3));
+  border:1px solid rgba(255,255,255,.64);
+  border-radius:14px;
+  box-shadow:0 12px 30px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.58);
+  backdrop-filter:blur(16px) saturate(145%);
+  -webkit-backdrop-filter:blur(16px) saturate(145%);
+  transition:background .25s ease,transform .25s ease,box-shadow .25s ease;
+}
+.hero-order-btn:hover{
+  color:#fff;
+  background:linear-gradient(135deg,rgba(255,255,255,.34),rgba(200,164,106,.46));
+  transform:translateY(-2px);
+  box-shadow:0 16px 34px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.72);
+}
+.hero-order-btn:focus-visible{
+  outline:3px solid rgba(255,255,255,.75);
+  outline-offset:3px;
+}
+@media (prefers-reduced-motion:reduce){
+  .hero-order-btn{transition:none;}
+}

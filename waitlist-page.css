@@ -31,3 +31,54 @@
 @media(max-width:768px){
   .waitlist-page{padding:8.5rem 6vw 4rem;}
 }
+
+.waitlist-page{
+  min-height:calc(100vh - 164px);
+  padding:4.5rem 6vw;
+  background:
+    linear-gradient(90deg,rgba(20,16,12,.46),rgba(20,16,12,.12) 72%,rgba(20,16,12,.2)),
+    url("assets/images/hero-bg-2.webp") 68% center/cover no-repeat;
+}
+.waitlist-page .waitlist-content{
+  max-width:800px;
+  margin:0 0 0 4vw;
+  padding:clamp(1.3rem,3vw,2.4rem);
+  background:linear-gradient(145deg,rgba(39,31,24,.76),rgba(27,25,23,.64));
+  border:1px solid rgba(255,255,255,.36);
+  border-radius:28px;
+  box-shadow:0 30px 85px rgba(10,8,6,.42),inset 0 1px rgba(255,255,255,.56),inset 1px 0 rgba(255,255,255,.2),inset -1px -1px rgba(255,255,255,.12);
+  backdrop-filter:blur(30px) saturate(165%);
+  -webkit-backdrop-filter:blur(30px) saturate(165%);
+}
+.waitlist-page .waitlist-perfume{width:min(180px,45vw);margin-bottom:1.2rem;}
+.waitlist-page .section-head{margin-bottom:1.5rem;}
+.waitlist-page .section-head h1{color:#fff;text-shadow:0 3px 22px rgba(0,0,0,.25);}
+.waitlist-page .section-head .eyebrow{color:#e7c68b;}
+.waitlist-page .section-head p{color:rgba(255,255,255,.82);}
+.waitlist-page .waitlist-card{
+  background:linear-gradient(145deg,rgba(255,255,255,.91),rgba(248,245,240,.78));
+  border:1px solid rgba(255,255,255,.58);
+  box-shadow:0 18px 48px rgba(12,10,8,.2),inset 0 1px rgba(255,255,255,.98),inset 1px 0 rgba(255,255,255,.42),inset -1px -1px rgba(255,255,255,.25);
+  backdrop-filter:blur(24px) saturate(150%);
+  -webkit-backdrop-filter:blur(24px) saturate(150%);
+}
+.waitlist-page .btn-submit{
+  min-height:50px;
+  border:1px solid rgba(255,255,255,.34);
+  border-radius:14px;
+  background:linear-gradient(135deg,#bd9659,#95713d);
+  box-shadow:0 9px 22px rgba(105,73,30,.24),inset 0 1px rgba(255,255,255,.3);
+}
+.waitlist-page .btn-submit:hover{background:linear-gradient(135deg,#a9854a,#795b32);}
+@media(max-width:768px){
+  .waitlist-page{
+    padding:2rem 5vw;
+    background-position:65% center;
+  }
+  .waitlist-page .waitlist-content{
+    max-width:600px;
+    margin:0 auto;
+    border-radius:23px;
+  }
+  .waitlist-page .waitlist-perfume{width:min(150px,40vw);}
+}
