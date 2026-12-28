@@ -1,42 +1,6 @@
 const waitlistForm = document.getElementById('waitlistForm');
 const waitlistMessage = document.getElementById('waitlistMessage');
 const waitlistOffer = document.getElementById('waitlistOffer');
-const waitlistBackgroundVideo = document.getElementById('waitlistBackgroundVideo');
-const mobileWaitlistVideo = window.matchMedia('(max-width: 768px)');
-const reducedMotionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
-let activeWaitlistVideoSource = '';
-
-function updateWaitlistBackgroundVideo() {
-  if (!waitlistBackgroundVideo) return;
-  if (reducedMotionPreference.matches) {
-    activeWaitlistVideoSource = '';
-    waitlistBackgroundVideo.pause();
-    waitlistBackgroundVideo.removeAttribute('src');
-    waitlistBackgroundVideo.load();
-    return;
-  }
-
-  const source = mobileWaitlistVideo.matches
-    ? waitlistBackgroundVideo.dataset.mobileSrc
-    : waitlistBackgroundVideo.dataset.desktopSrc;
-  if (!source || source === activeWaitlistVideoSource) return;
-
-  activeWaitlistVideoSource = source;
-  waitlistBackgroundVideo.src = source;
-  waitlistBackgroundVideo.load();
-  const playPromise = waitlistBackgroundVideo.play();
-  if (playPromise) {
-    playPromise.catch((error) => {
-      if (activeWaitlistVideoSource === source) {
-        console.error('Waitlist background video autoplay failed:', error);
-      }
-    });
-  }
-}
-
-window.addEventListener('resize', updateWaitlistBackgroundVideo, { passive: true });
-reducedMotionPreference.addEventListener('change', updateWaitlistBackgroundVideo);
-updateWaitlistBackgroundVideo();
 
 async function loadWaitlistOffer() {
   try {

@@ -839,7 +839,7 @@ section{padding:7rem 6vw;}
   width:100%;
   height:100%;
   object-fit:cover;
-  object-position:center 42%;
+  object-position:center center;
   pointer-events:none;
 }
 .hero-stage .hero-scrim{z-index:-1;}
@@ -854,7 +854,7 @@ section{padding:7rem 6vw;}
 }
 @media(max-width:560px){
   .hero-stage{min-height:500px;padding-bottom:2.5rem;}
-  .hero-video{object-position:58% center;}
+  .hero-video{object-position:center center;}
 }
 @media(prefers-reduced-motion:reduce){
   .hero-scroll{height:100vh;height:100svh;}
