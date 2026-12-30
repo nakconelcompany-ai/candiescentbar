@@ -27,11 +27,21 @@
     if (!frameRequest) frameRequest = window.requestAnimationFrame(scrubToScroll);
   }
 
+  const mobileSource = window.matchMedia('(max-width: 700px)');
+  function loadMatchingVideo() {
+    const source = mobileSource.matches && video.dataset.mobileSrc ? video.dataset.mobileSrc : video.dataset.src;
+    if (video.dataset.loadedSrc === source) return;
+    video.dataset.loadedSrc = source;
+    video.src = source;
+    video.load();
+    requestScrub();
+  }
+
   window.addEventListener('scroll', requestScrub, { passive: true });
   window.addEventListener('resize', requestScrub, { passive: true });
+  mobileSource.addEventListener('change', loadMatchingVideo);
   video.addEventListener('loadedmetadata', requestScrub);
   video.addEventListener('seeked', requestScrub);
-  video.src = video.dataset.src;
-  video.load();
+  loadMatchingVideo();
   requestScrub();
 })();
