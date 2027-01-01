@@ -192,7 +192,7 @@ eventSlides.forEach(slide => {
 
 videoModalClose?.addEventListener('click', closeVideoModal);
 videoModal?.addEventListener('click', (e) => { if (e.target === videoModal) closeVideoModal(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && videoModal.classList.contains('is-open')) closeVideoModal(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && videoModal?.classList.contains('is-open')) closeVideoModal(); });
 
 // Footer year
 document.getElementById('year').textContent = new Date().getFullYear();
@@ -354,6 +354,7 @@ function renderReviews() {
 }
 
 async function fetchReviews() {
+  if (!reviewsGrid) return;
   try {
     const res = await fetch(REVIEWS_ENDPOINT);
     if (!res.ok) throw new Error('Failed to load reviews');
@@ -373,7 +374,7 @@ reviewsViewAllBtn?.addEventListener('click', () => {
   renderReviews();
 });
 
-reviewForm.addEventListener('submit', async (e) => {
+reviewForm?.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!reviewForm.checkValidity()) {
     reviewForm.reportValidity();
