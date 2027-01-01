@@ -9,7 +9,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;500;600;700&family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="shop.css">
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 </head>
 <body>
@@ -21,7 +20,8 @@
     </a>
     <nav class="main-nav" id="mainNav">
       <a href="#home" class="nav-link">Home</a>
-      <a href="#shop" class="nav-link">Shop</a>
+      <a href="#gallery" class="nav-link">Past Events</a>
+      <a href="#reviews" class="nav-link">Reviews</a>
       <a href="#book" class="nav-link nav-cta">Book</a>
     </nav>
     <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
@@ -44,6 +44,7 @@
         <h1>Crafting Presence.<br>Defining Legacy.</h1>
         <p>Candie Scent Bar composes bespoke fragrance moments for the milestones that matter — weddings, anniversaries, ceremonies and celebrations, tailored to feel entirely your own.</p>
         <div class="rating">
+          <span class="stars" aria-label="4.9 out of 5 stars">★★★★★</span>
           <span class="rating-value">4.9</span>
           <span class="rating-label">Customer Rating</span>
         </div>
@@ -52,18 +53,88 @@
     </div>
   </section>
 
-
-  <section class="home-shop" id="shop">
+  <section class="gallery" id="gallery">
     <div class="section-head fade-up">
-      <span class="eyebrow">The Candie Collection</span>
-      <h2>Find Your Signature</h2>
-      <p>Discover fragrances made to leave a lasting impression.</p>
+      <span class="eyebrow">Moments We've Crafted</span>
+      <h2>Our Past Events</h2>
+      <p>A look inside the celebrations where Candie Scent Bar set the scene.</p>
     </div>
-    <div class="home-shop-grid" id="homeShopGrid">
-      <p class="home-shop-message" id="homeShopMessage">Our collection is loading…</p>
+    <div class="events-showcase fade-up">
+      <div class="events-card" id="eventsCard">
+        <div class="events-track" id="eventsTrack">
+          <div class="event-slide" data-index="0">
+            <video class="event-media" src="assets/videos/past-event-1.mp4" poster="assets/images/past-event-1-poster.jpg" muted loop playsinline preload="metadata"></video>
+            <div class="event-overlay"></div>
+            <button class="event-play-btn" aria-label="Play video"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+            <div class="event-caption"><span class="event-tag">Wedding Reception</span><h3>The Reception Tablescape</h3><p>Candlelit styling finished with our signature favors</p></div>
+          </div>
+          <div class="event-slide" data-index="1">
+            <video class="event-media" src="assets/videos/past-event-2.mp4" poster="assets/images/past-event-2-poster.jpg" muted loop playsinline preload="metadata"></video>
+            <div class="event-overlay"></div>
+            <button class="event-play-btn" aria-label="Play video"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+            <div class="event-caption"><span class="event-tag">Wedding Reception</span><h3>Guest Favor Styling</h3><p>A Candie bottle placed at every seat for the newlyweds' guests</p></div>
+          </div>
+          <div class="event-slide" data-index="2">
+            <video class="event-media" src="assets/videos/past-event-3.mp4" poster="assets/images/past-event-3-poster.jpg" muted loop playsinline preload="metadata"></video>
+            <div class="event-overlay"></div>
+            <button class="event-play-btn" aria-label="Play video"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+            <div class="event-caption"><span class="event-tag">Wedding Reception</span><h3>Candlelit Place Settings</h3><p>Gold-rimmed details paired with white florals and soft candlelight</p></div>
+          </div>
+          <div class="event-slide" data-index="3">
+            <video class="event-media" src="assets/videos/past-event-4.mp4" poster="assets/images/past-event-4-poster.jpg" muted loop playsinline preload="metadata"></video>
+            <div class="event-overlay"></div>
+            <button class="event-play-btn" aria-label="Play video"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+            <div class="event-caption"><span class="event-tag">Wedding Reception</span><h3>A Closer Look</h3><p>Fine details from the place-setting styling, up close</p></div>
+          </div>
+          <div class="event-slide" data-index="4">
+            <video class="event-media" src="assets/videos/past-event-5.mp4" poster="assets/images/past-event-5-poster.jpg" muted loop playsinline preload="metadata"></video>
+            <div class="event-overlay"></div>
+            <button class="event-play-btn" aria-label="Play video"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+            <div class="event-caption"><span class="event-tag">Wedding Reception</span><h3>Styling in Motion</h3><p>Another moment from this celebration's fragrance styling</p></div>
+          </div>
+        </div>
+        <button class="events-nav events-nav-prev" id="eventsPrev" aria-label="Previous event">&#10094;</button>
+        <button class="events-nav events-nav-next" id="eventsNext" aria-label="Next event">&#10095;</button>
+      </div>
+      <div class="events-dots" id="eventsDots">
+        <button class="events-dot is-active" data-index="0" aria-label="Show event 1"></button>
+        <button class="events-dot" data-index="1" aria-label="Show event 2"></button>
+        <button class="events-dot" data-index="2" aria-label="Show event 3"></button>
+        <button class="events-dot" data-index="3" aria-label="Show event 4"></button>
+        <button class="events-dot" data-index="4" aria-label="Show event 5"></button>
+      </div>
+      <div class="events-view-all"><a href="https://www.instagram.com/candiescentbarr?igsh=MTRic2d0OHlqdGZndw==" target="_blank" rel="noopener" class="btn btn-outline-gold">View All</a></div>
     </div>
-    <div class="home-shop-action">
-      <a href="/shop" class="btn btn-outline-gold">Explore the Shop</a>
+  </section>
+
+  <section class="reviews" id="reviews">
+    <div class="section-head fade-up">
+      <span class="eyebrow">Client Love</span>
+      <h2>Customer Reviews</h2>
+      <p>Real words from the celebrations we've been part of.</p>
+    </div>
+    <div class="reviews-grid fade-up" id="reviewsGrid">
+      <p class="reviews-empty" id="reviewsEmpty">No reviews yet — be the first to share your experience.</p>
+    </div>
+    <div class="reviews-view-all" id="reviewsViewAllWrap" style="display:none;">
+      <button type="button" class="btn btn-outline-gold" id="reviewsViewAllBtn">View All Reviews</button>
+    </div>
+    <div class="review-form-wrap booking-card fade-up">
+      <h3 class="review-form-title">Leave a Review</h3>
+      <form class="review-form" id="reviewForm" novalidate>
+        <div class="form-row">
+          <div class="field"><label for="reviewName">Your Name</label><input type="text" id="reviewName" name="reviewName" required autocomplete="name"></div>
+          <div class="field">
+            <label for="reviewRating">Rating</label>
+            <select id="reviewRating" name="reviewRating" required>
+              <option value="5">★★★★★ Excellent</option><option value="4">★★★★☆ Very Good</option><option value="3">★★★☆☆ Good</option><option value="2">★★☆☆☆ Fair</option><option value="1">★☆☆☆☆ Poor</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row"><div class="field field-full"><label for="reviewText">Your Review</label><textarea id="reviewText" name="reviewText" rows="3" placeholder="Tell us about your experience" required></textarea></div></div>
+        <button type="submit" class="btn btn-gold btn-submit">Submit Review</button>
+        <p class="form-success" id="reviewSuccess">Thank you — your review has been added below.</p>
+      </form>
     </div>
   </section>
 
@@ -122,7 +193,5 @@
 
 <script src="script.js"></script>
 <script src="booking-form.js"></script>
-<script src="cart-badge.js"></script>
-<script src="home-shop.js"></script>
 </body>
 </html>
