@@ -39,6 +39,18 @@
   force = true
 
 [[redirects]]
+from = "/product.html"
+to = "/product"
+status = 301
+force = true
+
+[[redirects]]
+from = "/product"
+to = "/product.html"
+status = 200
+force = true
+
+[[redirects]]
   from = "/shop.html"
   to = "/shop"
   status = 301

@@ -79,6 +79,19 @@ mainNav.querySelectorAll('.nav-link').forEach((link) => link.addEventListener('c
 function makeProductCard(product) {
   const card = document.createElement('article');
   card.className = 'product-card';
+  card.tabIndex = 0;
+  card.setAttribute('role', 'link');
+  card.setAttribute('aria-label', `View details for ${product.name}`);
+  const detailsUrl = `/product?id=${encodeURIComponent(product.id)}`;
+  card.addEventListener('click', (event) => {
+    if (event.target.closest('button, a')) return;
+    window.location.assign(detailsUrl);
+  });
+  card.addEventListener('keydown', (event) => {
+    if (event.target !== card || (event.key !== 'Enter' && event.key !== ' ')) return;
+    event.preventDefault();
+    window.location.assign(detailsUrl);
+  });
   const imageWrap = document.createElement('div');
   imageWrap.className = 'product-image-wrap';
   const uploadedImages = Array.isArray(product.images) ? product.images.filter((image) => image && image.url) : [];
@@ -155,7 +168,11 @@ function makeProductCard(product) {
   info.className = 'product-info';
   const title = document.createElement('h2');
   title.textContent = product.name;
-  info.appendChild(title);
+  const detailsLink = document.createElement('a');
+  detailsLink.className = 'product-details-link';
+  detailsLink.href = detailsUrl;
+  detailsLink.appendChild(title);
+  info.appendChild(detailsLink);
   if (product.size) {
     const size = document.createElement('p');
     size.className = 'product-size';

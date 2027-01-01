@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfume Details — Candie Scent Bar</title>
+  <meta name="description" content="Explore fragrance details from the Candie Scent Bar collection.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;500;600;700&family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="shop.css">
+</head>
+<body>
+  <header class="site-header scrolled" id="siteHeader">
+    <div class="header-inner">
+      <a href="/index" class="brand"><img src="assets/images/logo.webp" alt="Candie Scent Bar" class="brand-logo"></a>
+      <nav class="main-nav" id="mainNav">
+        <a href="/index" class="nav-link">Home</a>
+        <a href="/shop" class="nav-link">Shop</a>
+        <a href="/booking" class="nav-link nav-cta">Book</a>
+      </nav>
+      <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+  <a class="header-cart" id="headerCartButton" href="/cart" aria-label="Shopping bag" aria-expanded="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.4L22 8H6"></path><circle cx="10" cy="20" r="1.2"></circle><circle cx="18" cy="20" r="1.2"></circle></svg>
+    <span class="cart-badge" id="headerCartCount" hidden>0</span>
+  </a>
+  <div class="nav-backdrop" id="navBackdrop"></div>
+
+  <main class="product-detail-main">
+    <p class="product-detail-status" id="productDetailStatus" role="status">Loading product details…</p>
+    <article class="product-detail-layout" id="productDetail" hidden>
+      <div class="product-detail-gallery">
+        <div class="product-detail-image-wrap" id="productDetailImageWrap">
+          <img class="product-detail-image" id="productDetailImage" alt="">
+        </div>
+        <div class="product-detail-thumbnails" id="productDetailThumbnails" aria-label="Product photos"></div>
+      </div>
+      <section class="product-detail-info" aria-labelledby="productDetailName">
+        <a class="product-detail-back" href="/shop">← Back to the collection</a>
+        <span class="eyebrow">The Candie Collection</span>
+        <span class="product-detail-demo" id="productDetailDemo" hidden>Preview item</span>
+        <h1 id="productDetailName"></h1>
+        <p class="product-detail-size" id="productDetailSize" hidden></p>
+        <p class="product-detail-price" id="productDetailPrice"></p>
+        <p class="product-detail-description" id="productDetailDescription"></p>
+        <p class="product-detail-stock" id="productDetailStock"></p>
+        <div class="product-detail-actions">
+          <button class="btn btn-gold product-detail-add" id="productDetailAdd" type="button">Add to bag</button>
+          <a class="btn btn-outline-gold product-detail-bag" href="/cart">View bag</a>
+        </div>
+        <p class="product-detail-feedback" id="productDetailFeedback" role="status" aria-live="polite"></p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <img src="assets/images/logo.webp" alt="Candie Scent Bar" class="footer-logo">
+    <p class="footer-copy">&copy; <span id="year"></span> Candie Scent Bar. All rights reserved.</p>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="script.js"></script>
+  <script src="cart-badge.js"></script>
+  <script src="product-detail.js"></script>
+</body>
+</html>

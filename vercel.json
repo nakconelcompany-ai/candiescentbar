@@ -16,6 +16,11 @@
       "permanent": false
     },
     {
+      "source": "/product.html",
+      "destination": "/product",
+      "permanent": false
+    },
+    {
       "source": "/shop.html",
       "destination": "/shop",
       "permanent": false
@@ -54,6 +59,10 @@
     {
       "source": "/index",
       "destination": "/index.html"
+    },
+    {
+      "source": "/product",
+      "destination": "/product.html"
     },
     {
       "source": "/shop",
