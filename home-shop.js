@@ -28,6 +28,13 @@ function homeFormatPrice(minor, currency) {
   return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(minor / 100);
 }
 
+function homeProductSummary(description, limit = 118) {
+  const text = typeof description === 'string' ? description.trim().replace(/\s+/g, ' ') : '';
+  if (text.length <= limit) return text;
+  const cutoff = text.lastIndexOf(' ', limit - 1);
+  return `${text.slice(0, cutoff > 70 ? cutoff : limit - 1).trimEnd()}…`;
+}
+
 function createHomeProduct(product, currency) {
   const card = document.createElement('article');
   card.className = 'product-card home-product-card';
@@ -83,6 +90,10 @@ function createHomeProduct(product, currency) {
     size.textContent = product.size;
     info.appendChild(size);
   }
+  const summary = document.createElement('p');
+  summary.className = 'product-card-description';
+  summary.textContent = homeProductSummary(product.description);
+  info.appendChild(summary);
   const price = document.createElement('p');
   price.className = 'product-price';
   price.textContent = homeFormatPrice(product.priceMinor, currency);

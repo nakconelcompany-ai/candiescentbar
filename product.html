@@ -30,6 +30,9 @@
   <div class="nav-backdrop" id="navBackdrop"></div>
 
   <main class="product-detail-main">
+    <nav class="product-breadcrumb" id="productBreadcrumb" aria-label="Breadcrumb" hidden>
+      <a href="/index">Home</a><span aria-hidden="true">›</span><a href="/shop">Perfumes</a><span aria-hidden="true">›</span><span id="productBreadcrumbName" aria-current="page"></span>
+    </nav>
     <p class="product-detail-status" id="productDetailStatus" role="status">Loading product details…</p>
     <article class="product-detail-layout" id="productDetail" hidden>
       <div class="product-detail-gallery">
@@ -39,17 +42,28 @@
         <div class="product-detail-thumbnails" id="productDetailThumbnails" aria-label="Product photos"></div>
       </div>
       <section class="product-detail-info" aria-labelledby="productDetailName">
-        <a class="product-detail-back" href="/shop">← Back to the collection</a>
-        <span class="eyebrow">The Candie Collection</span>
+        <span class="product-detail-brand">CANDIE SCENT BAR</span>
         <span class="product-detail-demo" id="productDetailDemo" hidden>Preview item</span>
         <h1 id="productDetailName"></h1>
         <p class="product-detail-size" id="productDetailSize" hidden></p>
-        <p class="product-detail-price" id="productDetailPrice"></p>
-        <p class="product-detail-description" id="productDetailDescription"></p>
-        <p class="product-detail-stock" id="productDetailStock"></p>
-        <div class="product-detail-actions">
-          <button class="btn btn-gold product-detail-add" id="productDetailAdd" type="button">Add to bag</button>
-          <a class="btn btn-outline-gold product-detail-bag" href="/cart">View bag</a>
+        <div class="product-detail-price-panel">
+          <span class="product-detail-price-label">PRICE</span>
+          <p class="product-detail-price" id="productDetailPrice"></p>
+          <p class="product-detail-stock" id="productDetailStock"></p>
+        </div>
+        <section class="product-detail-description-panel" aria-labelledby="productDescriptionHeading">
+          <h2 id="productDescriptionHeading">Product details</h2>
+          <p class="product-detail-description" id="productDetailDescription"></p>
+        </section>
+        <div class="product-detail-purchase-panel">
+          <div class="product-detail-quantity">
+            <label for="productDetailQuantity">Quantity</label>
+            <input id="productDetailQuantity" type="number" min="1" max="10" value="1" inputmode="numeric">
+          </div>
+          <div class="product-detail-actions">
+            <button class="btn btn-gold product-detail-add" id="productDetailAdd" type="button">Add to bag</button>
+            <a class="btn btn-outline-gold product-detail-bag" href="/cart">View bag</a>
+          </div>
         </div>
         <p class="product-detail-feedback" id="productDetailFeedback" role="status" aria-live="polite"></p>
       </section>

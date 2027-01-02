@@ -59,6 +59,13 @@ function formatPrice(minor) {
   return new Intl.NumberFormat(undefined, { style: 'currency', currency: store.settings.currency }).format(minor / 100);
 }
 
+function productCardSummary(description, limit = 135) {
+  const text = typeof description === 'string' ? description.trim().replace(/\s+/g, ' ') : '';
+  if (text.length <= limit) return text;
+  const cutoff = text.lastIndexOf(' ', limit - 1);
+  return `${text.slice(0, cutoff > 80 ? cutoff : limit - 1).trimEnd()}…`;
+}
+
 function closeMobileNav() {
   navToggle.classList.remove('is-open');
   navToggle.setAttribute('aria-expanded', 'false');
@@ -181,7 +188,7 @@ function makeProductCard(product) {
   }
   const description = document.createElement('p');
   description.className = 'product-description';
-  description.textContent = product.description;
+  description.textContent = productCardSummary(product.description);
   info.appendChild(description);
   if (product.isDemo) {
     const demoNote = document.createElement('p');

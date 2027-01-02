@@ -5,6 +5,7 @@ const detailImageWrap = document.getElementById('productDetailImageWrap');
 const detailThumbnails = document.getElementById('productDetailThumbnails');
 const detailAddButton = document.getElementById('productDetailAdd');
 const detailFeedback = document.getElementById('productDetailFeedback');
+const detailQuantity = document.getElementById('productDetailQuantity');
 let currentProduct = null;
 let currentCart = [];
 
@@ -32,13 +33,15 @@ function updateDetailAddButton() {
   const item = currentCart.find((entry) => entry.productId === currentProduct.id);
   const quantity = item ? Number(item.quantity) : 0;
   const limit = Math.min(available, 10);
-  detailAddButton.disabled = available <= 0 || quantity >= limit;
-  detailAddButton.textContent = available <= 0
-    ? 'Sold out'
-    : quantity >= limit ? 'Stock limit reached' : 'Add to bag';
-  document.getElementById('productDetailStock').textContent = available > 0
-    ? `${available} available`
-    : 'Currently sold out';
+  const remaining = Math.max(0, limit - quantity);
+  detailQuantity.max = String(Math.max(1, remaining));
+  if (Number(detailQuantity.value) > remaining && remaining > 0) detailQuantity.value = String(remaining);
+  detailQuantity.disabled = remaining <= 0;
+  detailAddButton.disabled = remaining <= 0;
+  detailAddButton.textContent = available <= 0 ? 'Sold out' : remaining <= 0 ? 'Maximum in bag' : 'Add to bag';
+  const stockLabel = document.getElementById('productDetailStock');
+  stockLabel.textContent = available > 0 ? `${available} available` : 'Currently sold out';
+  stockLabel.classList.toggle('is-sold-out', available <= 0);
 }
 
 function showDetailImage(url, label) {
@@ -65,6 +68,8 @@ function renderProduct(product, currency) {
   size.textContent = product.size || '';
   size.hidden = !product.size;
   document.getElementById('productDetailDemo').hidden = !product.isDemo;
+  document.getElementById('productBreadcrumbName').textContent = product.name;
+  document.getElementById('productBreadcrumb').hidden = false;
 
   if (imageUrls.length) {
     showDetailImage(imageUrls[0], product.name);
@@ -105,17 +110,25 @@ detailAddButton.addEventListener('click', () => {
   const available = Number(currentProduct.stockQuantity);
   const item = currentCart.find((entry) => entry.productId === currentProduct.id);
   const quantity = item ? Number(item.quantity) : 0;
-  if (available <= 0 || quantity >= Math.min(available, 10)) {
+  const requested = Number(detailQuantity.value);
+  const remaining = Math.min(available, 10) - quantity;
+  if (!Number.isInteger(requested) || requested < 1 || requested > remaining) {
+    detailFeedback.textContent = `Choose a quantity from 1 to ${Math.max(0, remaining)}.`;
     updateDetailAddButton();
     return;
   }
-  if (item) item.quantity = quantity + 1;
-  else currentCart.push({ productId: currentProduct.id, quantity: 1 });
+  if (item) item.quantity = quantity + requested;
+  else currentCart.push({ productId: currentProduct.id, quantity: requested });
   localStorage.setItem('candieScentBarCart', JSON.stringify(currentCart));
   window.updateCartBadge();
   window.dispatchEvent(new Event('candie-cart-updated'));
-  detailFeedback.textContent = `${currentProduct.name} added to your bag.`;
+  detailFeedback.textContent = `${requested} ${requested === 1 ? 'item' : 'items'} added to your bag.`;
+  detailQuantity.value = '1';
   updateDetailAddButton();
+});
+
+detailQuantity.addEventListener('input', () => {
+  detailFeedback.textContent = '';
 });
 
 window.addEventListener('storage', (event) => {

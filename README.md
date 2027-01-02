@@ -25,6 +25,7 @@ Keep the Paystack secret and Neon connection string private. To enable payments,
 - `/`: redirects to `/home`, the recreated original-style homepage with the hero, past events, reviews, and booking form.
 - `/index`: the current storefront homepage with featured products, events, and reviews.
 - `/shop`: searchable product catalog, price sorting, favorites, and a quick shopping-bag preview.
+- `/product?id=<product-id>`: full product details, photo gallery, quantity selection, and add-to-bag controls.
 - `/cart`: full shopping bag, quantity controls, delivery totals, and secure checkout.
 - `/booking`: the event booking request form.
 - `/waitlist`: perfume launch signup form.
